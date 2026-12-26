@@ -21,6 +21,8 @@ section[id]{scroll-margin-top:52px}
 .pctl{box-sizing:border-box;max-width:560px;margin:0 auto;padding:18px 20px 30px;display:flex;flex-direction:column;gap:18px;color:#FFF4DC}
 .pctl h1{font-size:clamp(28px,8vw,40px)!important}
 .pctl [style*="margin-top:auto"]{margin-top:0!important}
+.pctl>div:nth-child(5){order:1}.pctl>div:nth-child(4){order:2}.pctl>div:nth-child(1){order:3}.pctl>p{order:4}.pctl>div:nth-child(3){order:5}.pctl>.pcap{order:6}
+.pctl{padding-top:14px}
 .pcap{max-width:560px;margin:0 auto;padding:10px 20px 0;font:700 12px/1.4 Nunito,sans-serif;color:#C9CCEB;text-align:center}
 .btn{touch-action:manipulation}
 .fit{transform-origin:0 0}
@@ -450,7 +452,6 @@ p{margin:0;font:600 15px/1.55 Nunito,sans-serif}
   
 </div>
 </div></div>
-<div class="pcap">Each panel is 5 ft × 1.5 ft. In the picture, 1 ft ≈ 112 px.</div>
 <div class="pctl" id="pctl">
   <div>
     <div style="font:800 12px Nunito,sans-serif;letter-spacing:2px;color:#F5A524">SCHOOL DRAMATICS PROP · PROTOTYPE</div>
@@ -483,7 +484,7 @@ p{margin:0;font:600 15px/1.55 Nunito,sans-serif}
       <button class="btn" aria-pressed="{{spinPressed}}" onClick="{{onSpin}}">{{spinLabel}}</button>
     </div>
   </div>
-</div>
+<div class="pcap">Each panel is 5 ft × 1.5 ft. In the picture, 1 ft ≈ 112 px.</div></div>
 </section>
 
 <section id="build" aria-label="Build guide">
