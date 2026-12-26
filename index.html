@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The School of Math - prop prototype and build guide</title>
+<meta name="description" content="Motion prototype and build guide for a school dramatics prop: four cardboard panels that unfold from a center spine on a turntable.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet">
+<style>
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Nunito,"Trebuchet MS",sans-serif;background:#FFF4DC;color:#1B1F3B}
+img,svg{max-width:100%}
+.topnav{position:sticky;top:0;z-index:50;display:flex;gap:6px;justify-content:center;padding:8px 10px;background:rgba(12,15,40,.94);backdrop-filter:blur(6px);padding-top:max(8px,env(safe-area-inset-top))}
+.topnav a{color:#FFF4DC;text-decoration:none;font:800 14px Nunito,sans-serif;padding:9px 14px;border-radius:999px;border:1.5px solid #3B4390;white-space:nowrap}
+.topnav a:active,.topnav a:focus-visible{background:#F5A524;color:#2A1600;border-color:#F5A524;outline:none}
+section[id]{scroll-margin-top:52px}
+#proto{background:#0C0F28;color:#FFF4DC;padding-bottom:8px}
+#pfit{position:relative;width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#2A2F6B 0%,#14183A 62%,#0C0F28 100%)}
+#pbox{position:absolute;left:0;top:0;width:960px;height:900px;transform-origin:0 0}
+.pctl{box-sizing:border-box;max-width:560px;margin:0 auto;padding:18px 20px 30px;display:flex;flex-direction:column;gap:18px;color:#FFF4DC}
+.pctl h1{font-size:clamp(28px,8vw,40px)!important}
+.pctl [style*="margin-top:auto"]{margin-top:0!important}
+.pcap{max-width:560px;margin:0 auto;padding:10px 20px 0;font:700 12px/1.4 Nunito,sans-serif;color:#C9CCEB;text-align:center}
+.btn{touch-action:manipulation}
+.fit{transform-origin:0 0}
+
+
+.pstage{position:absolute;left:0;top:0;width:960px;height:900px;perspective:2300px;perspective-origin:50% 38%;overflow:hidden}
+.w3{position:absolute;transform-style:preserve-3d}
+.hg{position:absolute;top:0;width:0;height:560px;transform-style:preserve-3d;transform-origin:0 0}
+.leaf{position:absolute;top:0;width:168px;height:560px;transform-style:preserve-3d}
+.face{position:absolute;left:0;top:0;width:168px;height:560px;box-sizing:border-box;backface-visibility:hidden;transform-style:preserve-3d;background:#FDE7B0}
+.face:after{content:"";position:absolute;inset:0;border:6px solid #C89B6A;box-sizing:border-box;pointer-events:none}
+.back{transform:rotateY(180deg);background:#FDE7B0}
+.art{position:absolute;left:0;top:0}
+.flap{position:absolute;transform-origin:50% 0;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.shelf{position:absolute;transform-origin:50% 0;transform-style:preserve-3d;box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.flags{position:absolute;left:8px;top:58px;width:152px;height:20px;transform-origin:50% 0}
+.shelf2{position:absolute;transform-origin:50% 0;transform-style:preserve-3d}
+.wg{transform-origin:20px 10px;animation:wing 1.1s ease-in-out infinite alternate}
+@keyframes wing{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+.tape{position:absolute;top:0;width:16px;height:560px;background:linear-gradient(90deg,rgba(255,244,220,.78),rgba(255,244,220,.55));border-left:1px solid rgba(255,255,255,.5);border-right:1px solid rgba(120,90,50,.25)}
+.btn{font:800 15px Nunito,sans-serif;min-height:46px;padding:0 20px;border-radius:12px;border:2px solid #FFF4DC;background:transparent;color:#FFF4DC;cursor:pointer}
+.btn.pri{background:#F5A524;color:#2A1600;border-color:#F5A524}
+.btn:hover{filter:brightness(1.12)}
+.btn:focus-visible,input:focus-visible{outline:3px solid #8FD3F4;outline-offset:2px}
+@keyframes zz{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.zz{animation:zz 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.zz,.wg{animation:none}}
+
+
+
+h2{margin:0;font:700 32px/1.1 Fredoka,sans-serif}
+h3{margin:0;font:600 20px/1.2 Fredoka,sans-serif}
+p{margin:0;font:600 15px/1.55 Nunito,sans-serif}
+.card{background:#fff;border:1px solid #E4D3AE;border-radius:16px;padding:22px}
+.kick{font:800 12px Nunito,sans-serif;letter-spacing:2px;color:#8A4B00}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#FFE9B8;font:800 12px Nunito,sans-serif;color:#4A2A00}
+.num{width:36px;height:36px;border-radius:10px;background:#1B1F3B;color:#FFF4DC;font:700 18px Fredoka,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+.plan{position:relative;width:520px;height:300px;background:#fff;border:1px solid #E4D3AE;border-radius:12px;overflow:hidden}
+.g{position:absolute;width:0;height:0;transform-origin:0 0}
+.bar{position:absolute;width:110px;height:10px;border-radius:2px;top:-5px}
+.plyaw,.pk1,.pk2,.pk3{animation-duration:10s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}.plyaw{animation-name:plyaw}.pk1{animation-name:pk1}.pk2{animation-name:pk2}.pk3{animation-name:pk3}
+.flF,.shF,.flA,.flB,.shA,.shB{animation-duration:9s;animation-timing-function:linear;animation-iteration-count:infinite}
+.flF{animation-name:flF}.flA{animation-name:flA}.flB{animation-name:flB}.shF{animation-name:shF}.shA{animation-name:shA}.shB{animation-name:shB}
+@keyframes plyaw{0%,8%{transform:rotate(0deg)}56%,84%{transform:rotate(45deg)}96%,100%{transform:rotate(0deg)}}
+@keyframes pk1{0%,28%{transform:rotate(0deg)}56%,84%{transform:rotate(-90deg)}96%,100%{transform:rotate(0deg)}}
+@keyframes pk2{0%,18%{transform:rotate(0deg)}46%,84%{transform:rotate(-180deg)}96%,100%{transform:rotate(0deg)}}
+@keyframes pk3{0%,8%{transform:rotate(0deg)}36%,84%{transform:rotate(-270deg)}96%,100%{transform:rotate(0deg)}}
+
+@keyframes flF{0.0%{transform:rotate(0.00deg)}8.0%{transform:rotate(0.00deg)}13.7%{transform:rotate(-6.00deg)}19.4%{transform:rotate(-12.00deg)}25.1%{transform:rotate(-18.00deg)}30.9%{transform:rotate(-24.00deg)}36.6%{transform:rotate(-30.00deg)}42.3%{transform:rotate(-36.00deg)}48.0%{transform:rotate(-40.00deg)}86.0%{transform:rotate(-40.00deg)}87.4%{transform:rotate(-36.00deg)}88.9%{transform:rotate(-30.00deg)}90.3%{transform:rotate(-24.00deg)}91.7%{transform:rotate(-18.00deg)}93.1%{transform:rotate(-12.00deg)}94.6%{transform:rotate(-6.00deg)}96.0%{transform:rotate(0.00deg)}100.0%{transform:rotate(0.00deg)}}
+@keyframes flA{0.0%{transform:translate(40.00px,110.00px) rotate(-90.00deg)}8.0%{transform:translate(40.00px,110.00px) rotate(-90.00deg)}13.7%{transform:translate(40.00px,110.00px) rotate(-84.20deg)}19.4%{transform:translate(40.00px,110.00px) rotate(-78.20deg)}25.1%{transform:translate(40.00px,110.00px) rotate(-71.78deg)}30.9%{transform:translate(40.00px,110.00px) rotate(-64.56deg)}36.6%{transform:translate(40.00px,110.00px) rotate(-55.82deg)}42.3%{transform:translate(40.00px,110.00px) rotate(-43.38deg)}48.0%{transform:translate(40.00px,110.00px) rotate(-20.00deg)}86.0%{transform:translate(40.00px,110.00px) rotate(-20.00deg)}87.4%{transform:translate(40.00px,110.00px) rotate(-43.38deg)}88.9%{transform:translate(40.00px,110.00px) rotate(-55.82deg)}90.3%{transform:translate(40.00px,110.00px) rotate(-64.56deg)}91.7%{transform:translate(40.00px,110.00px) rotate(-71.78deg)}93.1%{transform:translate(40.00px,110.00px) rotate(-78.20deg)}94.6%{transform:translate(40.00px,110.00px) rotate(-84.20deg)}96.0%{transform:translate(40.00px,110.00px) rotate(-90.00deg)}100.0%{transform:translate(40.00px,110.00px) rotate(-90.00deg)}}
+@keyframes flB{0.0%{transform:translate(40.00px,79.22px) rotate(90.00deg)}8.0%{transform:translate(40.00px,79.22px) rotate(90.00deg)}13.7%{transform:translate(43.11px,79.38px) rotate(78.20deg)}19.4%{transform:translate(46.29px,79.87px) rotate(66.20deg)}25.1%{transform:translate(49.62px,80.76px) rotate(53.78deg)}30.9%{transform:translate(53.22px,82.20px) rotate(40.56deg)}36.6%{transform:translate(57.29px,84.53px) rotate(25.82deg)}42.3%{transform:translate(62.37px,88.86px) rotate(7.38deg)}48.0%{transform:translate(68.93px,99.47px) rotate(-20.00deg)}86.0%{transform:translate(68.93px,99.47px) rotate(-20.00deg)}87.4%{transform:translate(62.37px,88.86px) rotate(7.38deg)}88.9%{transform:translate(57.29px,84.53px) rotate(25.82deg)}90.3%{transform:translate(53.22px,82.20px) rotate(40.56deg)}91.7%{transform:translate(49.62px,80.76px) rotate(53.78deg)}93.1%{transform:translate(46.29px,79.87px) rotate(66.20deg)}94.6%{transform:translate(43.11px,79.38px) rotate(78.20deg)}96.0%{transform:translate(40.00px,79.22px) rotate(90.00deg)}100.0%{transform:translate(40.00px,79.22px) rotate(90.00deg)}}
+
+@keyframes shF{0.0%{transform:rotate(0.00deg)}8.0%{transform:rotate(0.00deg)}13.7%{transform:rotate(-10.00deg)}19.4%{transform:rotate(-20.00deg)}25.1%{transform:rotate(-30.00deg)}30.9%{transform:rotate(-45.00deg)}36.6%{transform:rotate(-60.00deg)}42.3%{transform:rotate(-75.00deg)}48.0%{transform:rotate(-90.00deg)}86.0%{transform:rotate(-90.00deg)}87.4%{transform:rotate(-75.00deg)}88.9%{transform:rotate(-60.00deg)}90.3%{transform:rotate(-45.00deg)}91.7%{transform:rotate(-30.00deg)}93.1%{transform:rotate(-20.00deg)}94.6%{transform:rotate(-10.00deg)}96.0%{transform:rotate(0.00deg)}100.0%{transform:rotate(0.00deg)}}
+@keyframes shA{0.0%{transform:translate(40.00px,74.00px) rotate(-90.00deg)}8.0%{transform:translate(40.00px,74.00px) rotate(-90.00deg)}13.7%{transform:translate(40.00px,74.00px) rotate(-87.92deg)}19.4%{transform:translate(40.00px,74.00px) rotate(-85.78deg)}25.1%{transform:translate(40.00px,74.00px) rotate(-83.53deg)}30.9%{transform:translate(40.00px,74.00px) rotate(-79.73deg)}36.6%{transform:translate(40.00px,74.00px) rotate(-75.00deg)}42.3%{transform:translate(40.00px,74.00px) rotate(-68.08deg)}48.0%{transform:translate(40.00px,74.00px) rotate(-45.00deg)}86.0%{transform:translate(40.00px,74.00px) rotate(-45.00deg)}87.4%{transform:translate(40.00px,74.00px) rotate(-68.08deg)}88.9%{transform:translate(40.00px,74.00px) rotate(-75.00deg)}90.3%{transform:translate(40.00px,74.00px) rotate(-79.73deg)}91.7%{transform:translate(40.00px,74.00px) rotate(-83.53deg)}93.1%{transform:translate(40.00px,74.00px) rotate(-85.78deg)}94.6%{transform:translate(40.00px,74.00px) rotate(-87.92deg)}96.0%{transform:translate(40.00px,74.00px) rotate(-90.00deg)}100.0%{transform:translate(40.00px,74.00px) rotate(-90.00deg)}}
+@keyframes shB{0.0%{transform:translate(40.00px,35.82px) rotate(90.00deg)}8.0%{transform:translate(40.00px,35.82px) rotate(90.00deg)}13.7%{transform:translate(41.39px,35.84px) rotate(77.92deg)}19.4%{transform:translate(42.81px,35.92px) rotate(65.78deg)}25.1%{transform:translate(44.30px,36.06px) rotate(53.53deg)}30.9%{transform:translate(46.80px,36.43px) rotate(34.73deg)}36.6%{transform:translate(49.88px,37.12px) rotate(15.00deg)}42.3%{transform:translate(54.25px,38.58px) rotate(-6.92deg)}48.0%{transform:translate(67.00px,47.00px) rotate(-45.00deg)}86.0%{transform:translate(67.00px,47.00px) rotate(-45.00deg)}87.4%{transform:translate(54.25px,38.58px) rotate(-6.92deg)}88.9%{transform:translate(49.88px,37.12px) rotate(15.00deg)}90.3%{transform:translate(46.80px,36.43px) rotate(34.73deg)}91.7%{transform:translate(44.30px,36.06px) rotate(53.53deg)}93.1%{transform:translate(42.81px,35.92px) rotate(65.78deg)}94.6%{transform:translate(41.39px,35.84px) rotate(77.92deg)}96.0%{transform:translate(40.00px,35.82px) rotate(90.00deg)}100.0%{transform:translate(40.00px,35.82px) rotate(90.00deg)}}
+
+@media (prefers-reduced-motion: reduce){.plyaw,.pk1,.pk2,.pk3,.flF,.flA,.flB,.shF,.shA,.shB{animation:none}}
+
+
+
+h2{margin:0;font:700 32px/1.1 Fredoka,sans-serif}
+h3{margin:0;font:600 20px/1.2 Fredoka,sans-serif}
+p{margin:0;font:600 15px/1.55 Nunito,sans-serif}
+#spine li{font:600 15px/1.5 Nunito,sans-serif;margin-bottom:4px}
+#spine ul,#spine ol{margin:0;padding-left:20px}
+.card{background:#fff;border:1px solid #E4D3AE;border-radius:16px;padding:22px}
+.kick{font:800 12px Nunito,sans-serif;letter-spacing:2px;color:#8A4B00}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#FFE9B8;font:800 12px Nunito,sans-serif;color:#4A2A00}
+.sstage{position:relative;width:480px;height:320px;flex:none;background:#fff;border:1px solid #E4D3AE;border-radius:12px;overflow:hidden}
+.row{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
+.txt{flex:1 1 480px;display:flex;flex-direction:column;gap:12px}
+.kn{position:absolute;left:0;top:0;width:480px;height:19px;animation:drop 9s ease-in-out infinite}
+.tube{position:absolute;left:208px;top:0;width:64px;height:19px;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);color:#fff;font:800 11px/19px Nunito,sans-serif;text-align:center}
+.tb{position:absolute;left:272px;top:5px;width:70px;height:9px;border-radius:2px;opacity:.85}
+.sg{position:absolute;width:0;height:0;transform-origin:0 0}
+.sbar{position:absolute;width:108px;height:10px;border-radius:2px;top:-5px}
+.sw1{animation:sw1 11s ease-in-out infinite}.sw2{animation:sw2 11s ease-in-out infinite}.sw3{animation:sw3 11s ease-in-out infinite}
+.rv1{animation:rv1 14s ease-in-out infinite}.rv2{animation:rv2 14s ease-in-out infinite}.rv3{animation:rv3 14s ease-in-out infinite}
+.cords line{stroke:#1B1F3B;stroke-width:2.2;stroke-dasharray:6 4;animation:cord 11s ease-in-out infinite}
+.rev{position:absolute;left:0;top:0;width:480px;height:320px;animation:spin 24s linear infinite}
+@keyframes drop{0%{transform:translateY(-150px);opacity:0}9%{transform:translateY(0);opacity:1}86%{transform:translateY(0);opacity:1}96%,100%{transform:translateY(0);opacity:0}}
+@keyframes cord{0%,56%{opacity:0}66%,84%{opacity:1}94%,100%{opacity:0}}
+@keyframes spin{to{transform:rotate(-360deg)}}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sw1{0%,28%{transform:rotate(0deg)}52%,82%{transform:rotate(-90deg)}95%,100%{transform:rotate(0deg)}}
+@keyframes sw2{0%,18%{transform:rotate(0deg)}42%,82%{transform:rotate(-180deg)}95%,100%{transform:rotate(0deg)}}
+@keyframes sw3{0%,8%{transform:rotate(0deg)}32%,82%{transform:rotate(-270deg)}95%,100%{transform:rotate(0deg)}}
+@keyframes rv1{0%,34%{transform:rotate(0deg)}58%,82%{transform:rotate(-90deg)}95%,100%{transform:rotate(0deg)}}
+@keyframes rv2{0%,24%{transform:rotate(0deg)}48%,82%{transform:rotate(-180deg)}95%,100%{transform:rotate(0deg)}}
+@keyframes rv3{0%,14%{transform:rotate(0deg)}38%,82%{transform:rotate(-270deg)}95%,100%{transform:rotate(0deg)}}
+
+@media (prefers-reduced-motion: reduce){.kn,.sw1,.sw2,.sw3,.rv1,.rv2,.rv3,.cords line,.rev{animation:none}.kn{opacity:1}.cords line{opacity:1}}
+
+@media (max-width:700px){
+ .wrap{padding:28px 16px 56px!important;gap:36px!important}
+ .wrap h1{font-size:32px!important}
+ .wrap h2{font-size:25px!important}
+ .card{padding:16px!important}
+ .wrap header p{font-size:16px!important}
+ .topnav a{padding:8px 11px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Sections"><a href="#proto">Prototype</a><a href="#build">Build guide</a><a href="#spine">Spine ideas</a></nav>
+
+<section id="proto" aria-label="Motion prototype">
+<div id="pfit"><div id="pbox">
+<div class="pstage">
+  <div style="position:absolute;left:0;top:0;width:960px;height:900px;{{glowStyle}}"></div>
+  <div style="position:absolute;left:150px;top:600px;width:660px;height:200px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 68%)"></div>
+
+  <div class="w3" style="left:480px;top:690px;width:0;height:0;transform:rotateX(-14deg) translateY(16px)"><div style="position:absolute;left:-260px;top:-260px;width:520px;height:520px;border-radius:50%;background:#0D1030;transform:rotateX(90deg)"></div></div>
+<div class="w3" style="left:480px;top:690px;width:0;height:0;transform:rotateX(-14deg) translateY(11px)"><div style="position:absolute;left:-260px;top:-260px;width:520px;height:520px;border-radius:50%;background:#141846;transform:rotateX(90deg)"></div></div>
+<div class="w3" style="left:480px;top:690px;width:0;height:0;transform:rotateX(-14deg) translateY(6px)"><div style="position:absolute;left:-260px;top:-260px;width:520px;height:520px;border-radius:50%;background:#1C2160;transform:rotateX(90deg)"></div></div>
+<div class="w3" style="left:480px;top:690px;width:0;height:0;transform:rotateX(-14deg)"><div style="position:absolute;left:-260px;top:-260px;width:520px;height:520px;border-radius:50%;overflow:hidden;background:#20266B;box-shadow:0 0 0 2px rgba(255,244,220,.3);{{discSpin}}">
+<div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#0B7A75 0 25%,#F5A524 0 50%,#7C3AED 0 75%,#B5381A 0 87.5%,#1F4FBF 0 100%)"></div>
+<div style="position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,244,220,.95) 0 .7deg,transparent .7deg 5deg)"></div>
+<div style="position:absolute;left:9%;top:9%;width:82%;height:82%;border-radius:50%;background:#2B3283;box-shadow:0 0 0 4px #FFF4DC"></div>
+<div style="position:absolute;left:9%;top:9%;width:82%;height:82%;border-radius:50%;background:conic-gradient(from 0deg,rgba(11,122,117,.62) 0 25%,rgba(245,165,36,.55) 0 50%,rgba(91,63,168,.75) 0 75%,rgba(181,56,26,.6) 0 87.5%,rgba(31,79,191,.65) 0 100%)"></div>
+<div style="position:absolute;left:9%;top:9%;width:82%;height:82%;border-radius:50%;background:radial-gradient(circle,rgba(255,244,220,.16) 0%,rgba(255,244,220,0) 70%)"></div>
+<div style="position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;border:4px dashed rgba(255,244,220,.4)"></div>
+<div style="position:absolute;{{footLeft}};top:260px;width:0;height:0">
+ <div style="position:absolute;left:0;top:-9px;width:178px;height:18px;transform-origin:0 50%;background:rgba(8,10,32,.6);filter:blur(4px);{{foot0}}"></div>
+ <div style="position:absolute;left:0;top:-9px;width:178px;height:18px;transform-origin:0 50%;background:rgba(8,10,32,.6);filter:blur(4px);{{foot1}}"></div>
+ <div style="position:absolute;left:0;top:-9px;width:178px;height:18px;transform-origin:0 50%;background:rgba(8,10,32,.6);filter:blur(4px);{{foot2}}"></div>
+ <div style="position:absolute;left:0;top:-9px;width:178px;height:18px;transform-origin:0 50%;background:rgba(8,10,32,.6);filter:blur(4px);{{foot3}}"></div>
+ <div style="position:absolute;left:0;top:-4px;width:176px;height:8px;transform-origin:0 50%;background:#6B4423;{{foot0}}"></div>
+ <div style="position:absolute;left:0;top:-4px;width:176px;height:8px;transform-origin:0 50%;background:#6B4423;{{foot1}}"></div>
+ <div style="position:absolute;left:0;top:-4px;width:176px;height:8px;transform-origin:0 50%;background:#6B4423;{{foot2}}"></div>
+ <div style="position:absolute;left:0;top:-4px;width:176px;height:8px;transform-origin:0 50%;background:#6B4423;{{foot3}}"></div>
+ <div style="position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;background:#8A5A2B;box-shadow:0 0 0 3px rgba(8,10,32,.35)"></div>
+</div>
+</div></div>
+
+  <div class="w3" style="left:480px;top:690px;width:0;height:0;transform:rotateX(-14deg)">
+    <!-- the prop -->
+    <div class="w3" style="left:0;top:-560px;width:0;height:560px;{{spinStyle}}">
+     <div class="w3" style="left:0;top:0;width:0;height:560px;{{shiftStyle}}">
+      <div class="w3" style="left:0;top:-6px;width:0;height:572px"><div style="position:absolute;left:-8px;top:0;width:16px;height:572px;background:linear-gradient(0deg,#6B4423,#C89B6A 50%,#8A5A2B);transform:rotateY(0deg) translateZ(8px)"></div><div style="position:absolute;left:-8px;top:0;width:16px;height:572px;background:linear-gradient(0deg,#6B4423,#C89B6A 50%,#8A5A2B);transform:rotateY(90deg) translateZ(8px)"></div><div style="position:absolute;left:-8px;top:0;width:16px;height:572px;background:linear-gradient(0deg,#6B4423,#C89B6A 50%,#8A5A2B);transform:rotateY(180deg) translateZ(8px)"></div><div style="position:absolute;left:-8px;top:0;width:16px;height:572px;background:linear-gradient(0deg,#6B4423,#C89B6A 50%,#8A5A2B);transform:rotateY(270deg) translateZ(8px)"></div></div>
+      <div style="position:absolute;left:-5px;top:-50px;width:10px;height:58px;background:#B5381A;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)"></div>
+      <div class="hg" style="left:0;{{g0Style}}">
+        <div class="leaf" style="left:8px;transform:translateZ(0px)">
+            <div class="face">
+              <svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true">
+                <rect width="168" height="560" fill="#FDE7B0"/>
+                <rect width="168" height="58" fill="#F5A524"/>
+                <text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="21" fill="#3B1D00">INDIA</text>
+                <text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#3B1D00">Aryabhata · c. 499 CE</text>
+                <path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#8FD3F4"/>
+                <circle cx="124" cy="112" r="11" fill="#FFD27A"/>
+                <path d="M32 150V132a24 24 0 0 1 48 0V150Z" fill="#B7791F"/><rect x="54" y="100" width="4" height="12" fill="#B7791F"/><path d="M50 112h12l-6-14Z" fill="#B7791F"/>
+                <rect x="20" y="150" width="128" height="88" rx="4" fill="rgba(0,0,0,.2)"/>
+                <rect x="14" y="246" width="140" height="52" rx="8" fill="rgba(0,0,0,.14)"/>
+                <circle cx="40" cy="322" r="10" fill="#8D5524"/><path d="M24 360l6-28h20l6 28Z" fill="#D9480F"/><path d="M30 332h20v8H30Z" fill="#F5A524"/>
+                <rect x="66" y="298" width="84" height="40" rx="10" fill="#FFF"/><path d="M70 336l-8 10 18-6Z" fill="#FFF"/>
+                <text x="108" y="315" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10.5" fill="#3B1D00">Zero holds</text>
+                <text x="108" y="329" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10.5" fill="#3B1D00">the place!</text>
+                <g fill="#8D5524"><circle cx="36" cy="384" r="9"/><circle cx="84" cy="384" r="9"/><circle cx="132" cy="384" r="9"/></g>
+                <rect x="23" y="394" width="26" height="34" rx="9" fill="#0F7B3F"/><rect x="71" y="394" width="26" height="34" rx="9" fill="#D9480F"/><rect x="119" y="394" width="26" height="34" rx="9" fill="#1F4FBF"/>
+                <rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/>
+                <rect y="520" width="168" height="40" fill="#C98A4B"/><path d="M0 540H168M42 520V560M84 520V560M126 520V560" stroke="#A8692F" stroke-width="2"/>
+                <text x="84" y="552" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="10" fill="#3B1D00" letter-spacing="2">PATALIPUTRA</text>
+              </svg>
+              <div class="flags" style="{{L1.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><g><path d="M2 2h18l-9 16Z" fill="#D9480F"/><path d="M24 2h18l-9 16Z" fill="#0F7B3F"/><path d="M46 2h18l-9 16Z" fill="#FFF4DC"/><path d="M68 2h18l-9 16Z" fill="#D9480F"/><path d="M90 2h18l-9 16Z" fill="#0F7B3F"/><path d="M112 2h18l-9 16Z" fill="#FFF4DC"/><path d="M134 2h16l-8 16Z" fill="#D9480F"/></g></svg></div>
+              <div class="flap" style="left:22px;top:154px;width:124px;height:84px;{{L1.flap}}">
+                <svg viewBox="0 0 124 84" width="124" height="84" aria-hidden="true"><rect width="124" height="84" rx="4" fill="#14532D"/><rect x="3" y="3" width="118" height="78" rx="3" fill="none" stroke="#C89B6A" stroke-width="3"/>
+                  <circle cx="34" cy="42" r="19" fill="none" stroke="#FFF7E0" stroke-width="4.5"/><path d="M62 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#FFD27A"/>
+                  <text x="86" y="40" text-anchor="middle" font-family="Noto Sans Devanagari, Nunito" font-weight="600" font-size="18" fill="#FFF7E0">शून्य</text>
+                  <text x="86" y="56" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="9.5" fill="#FFD27A">shunya = zero</text>
+                  <text x="86" y="70" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="8.5" fill="#CFE8D5">an empty place</text></svg>
+              </div>
+              <div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L1.shelf}}">
+                <svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#B7791F"/><rect x="5" y="5" width="122" height="40" rx="2" fill="#F2D49B"/><circle cx="38" cy="25" r="13" fill="none" stroke="#C98A2B" stroke-width="4"/><g fill="#8A5A2B"><circle cx="84" cy="18" r="4"/><circle cx="98" cy="30" r="4"/><circle cx="112" cy="16" r="4"/></g></svg>
+              </div>
+              <div style="position:absolute;left:24px;top:108px;width:30px;height:42px;transform-origin:0 50%;background-color:#2E9E5B;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L1.shutL}}"></div>
+<div style="position:absolute;left:114px;top:108px;width:30px;height:42px;transform-origin:100% 50%;background-color:#2E9E5B;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L1.shutR}}"></div>
+<div style="position:absolute;left:83px;top:84px;width:2px;height:30px;background:#8A5A2B"></div><svg viewBox="0 0 40 28" width="40" height="28" style="position:absolute;left:64px;top:112px" aria-hidden="true"><path d="M6 14L20 10L34 14L20 20Z" fill="#F5A524"/><path d="M20 10L6 2L16 14Z" class="wg" fill="#D9480F"/><path d="M20 10L34 2L24 14Z" class="wg" fill="#D9480F"/><path d="M34 14L39 8L36 15Z" fill="#F5A524"/><path d="M6 14L1 18L7 16Z" fill="#F5A524"/></svg>
+<div style="position:absolute;left:18px;top:250px;width:72px;height:46px"><div style="position:absolute;left:30px;top:6px;width:12px;height:38px;border-radius:50% 50% 30% 30%;transform-origin:50% 100%;{{L1.petals.0.style}}"></div><div style="position:absolute;left:30px;top:6px;width:12px;height:38px;border-radius:50% 50% 30% 30%;transform-origin:50% 100%;{{L1.petals.1.style}}"></div><div style="position:absolute;left:30px;top:6px;width:12px;height:38px;border-radius:50% 50% 30% 30%;transform-origin:50% 100%;{{L1.petals.2.style}}"></div><div style="position:absolute;left:30px;top:6px;width:12px;height:38px;border-radius:50% 50% 30% 30%;transform-origin:50% 100%;{{L1.petals.3.style}}"></div><div style="position:absolute;left:30px;top:6px;width:12px;height:38px;border-radius:50% 50% 30% 30%;transform-origin:50% 100%;{{L1.petals.4.style}}"></div><div style="position:absolute;left:30px;top:6px;width:12px;height:38px;border-radius:50% 50% 30% 30%;transform-origin:50% 100%;{{L1.petals.5.style}}"></div><div style="position:absolute;left:30px;top:6px;width:12px;height:38px;border-radius:50% 50% 30% 30%;transform-origin:50% 100%;{{L1.petals.6.style}}"></div></div>
+<div style="position:absolute;left:46px;top:286px;width:16px;height:9px;border-radius:50%;background:#0F7B3F"></div>
+<div style="position:absolute;left:100px;top:250px;width:46px;height:46px"><svg viewBox="0 0 46 46" width="46" height="46" style="{{L1.spin}}" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#FFF4DC" stroke="#0F7B3F" stroke-width="2.5"/><path d="M23 23L23.0 3.0A20 20 0 0 1 37.1 8.9Z" fill="#F5A524"/><path d="M23 23L37.1 8.9A20 20 0 0 1 43.0 23.0Z" fill="#0F7B3F"/><path d="M23 23L43.0 23.0A20 20 0 0 1 37.1 37.1Z" fill="#F5A524"/><path d="M23 23L37.1 37.1A20 20 0 0 1 23.0 43.0Z" fill="#0F7B3F"/><path d="M23 23L23.0 43.0A20 20 0 0 1 8.9 37.1Z" fill="#F5A524"/><path d="M23 23L8.9 37.1A20 20 0 0 1 3.0 23.0Z" fill="#0F7B3F"/><path d="M23 23L3.0 23.0A20 20 0 0 1 8.9 8.9Z" fill="#F5A524"/><path d="M23 23L8.9 8.9A20 20 0 0 1 23.0 3.0Z" fill="#0F7B3F"/></svg><div style="position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:50%;background:#FFF4DC;color:#0F7B3F;font:700 14px/18px Fredoka,sans-serif;text-align:center">0</div></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L1.shelf}}">
+<div style="position:absolute;left:22px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#F5A524;color:#3B1D00;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L1.t1}}">0</div>
+<div style="position:absolute;left:53px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#2E9E5B;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L1.t2}}">1</div>
+<div style="position:absolute;left:84px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#D9480F;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L1.t3}}">2</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L1.dim}}"></div>
+<div style="position:absolute;inset:0;pointer-events:none;{{facadeStyle}}">
+              <svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true">
+                <rect width="168" height="560" fill="#2B3170"/><rect y="440" width="168" height="120" fill="#1A1E4D"/>
+                <path d="M26 440V250A58 58 0 0 1 142 250V440Z" fill="#0F1236"/><path d="M40 440V256A44 44 0 0 1 128 256V440Z" fill="#1A1E4D"/>
+                <path d="M10 440V210l74-48 74 48V440" fill="none" stroke="#5A63B5" stroke-width="3"/>
+                <rect x="16" y="446" width="136" height="10" fill="#3B4390"/><rect x="8" y="458" width="152" height="10" fill="#3B4390"/>
+                <text x="84" y="92" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="25" fill="#FFF4DC">THE SCHOOL</text>
+                <text x="84" y="124" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="25" fill="#F5A524">OF MATH</text>
+                <path d="M46 138H122" stroke="#FFF4DC" stroke-width="2"/>
+                <text x="84" y="154" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="9" fill="#C9CCEB">A WONDER OF THE</text>
+                <text x="84" y="166" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="9" fill="#C9CCEB">ANCIENT WORLD</text>
+                <g font-family="Fredoka" font-weight="600" fill="#C9CCEB"><circle cx="84" cy="320" r="26" fill="none" stroke="#C9CCEB" stroke-width="5"/><path d="M72 318q5 4 10 0M86 318q5 4 10 0" stroke="#C9CCEB" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 332q8 5 16 0" stroke="#C9CCEB" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+                <g class="zz" font-family="Fredoka" font-weight="700" fill="#F5A524"><text x="116" y="292" font-size="20">z</text><text x="126" y="274" font-size="26">Z</text></g>
+                <text x="84" y="506" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#C9CCEB">asleep · tap Awaken</text>
+              </svg>
+            </div>
+            </div>
+            <div class="face back">
+<svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true"><rect width="168" height="560" fill="#D6F2EE"/><rect width="168" height="58" fill="#0B7A75"/><text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="21" fill="#FFF4DC">ALGERIA</text><text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#FFF4DC">the courtyard</text>
+<path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#1D2F6B"/><circle cx="120" cy="106" r="10" fill="#FFF4DC"/><circle cx="125" cy="103" r="9" fill="#1D2F6B"/>
+<g fill="#FFF4DC"><circle cx="48" cy="104" r="1.6"/><circle cx="70" cy="96" r="1.2"/><circle cx="92" cy="110" r="1.4"/><circle cx="36" cy="124" r="1.2"/></g>
+<rect x="56" y="108" width="12" height="42" fill="#0B1A45"/><path d="M54 108h16l-8-10Z" fill="#0B1A45"/><rect x="100" y="128" width="30" height="22" fill="#0B1A45"/><path d="M100 128a15 12 0 0 1 30 0Z" fill="#0B1A45"/>
+<rect x="16" y="164" width="136" height="110" rx="8" fill="#FFF" stroke="#0B7A75" stroke-width="3"/>
+<text x="84" y="184" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="13" fill="#0B3B3A">Number line · hops of 3</text>
+<path d="M28 240H140" stroke="#0B3B3A" stroke-width="3"/>
+<g stroke="#0B3B3A" stroke-width="2"><path d="M30.0 234V246"/><path d="M42.2 234V246"/><path d="M54.4 234V246"/><path d="M66.6 234V246"/><path d="M78.8 234V246"/><path d="M91.0 234V246"/><path d="M103.2 234V246"/><path d="M115.4 234V246"/><path d="M127.6 234V246"/><path d="M139.8 234V246"/></g>
+<g font-family="Fredoka" font-weight="600" font-size="10" fill="#0B3B3A" text-anchor="middle"><text x="30.0" y="262">0</text><text x="42.2" y="262">1</text><text x="54.4" y="262">2</text><text x="66.6" y="262">3</text><text x="78.8" y="262">4</text><text x="91.0" y="262">5</text><text x="103.2" y="262">6</text><text x="115.4" y="262">7</text><text x="127.6" y="262">8</text><text x="139.8" y="262">9</text></g>
+<g fill="none" stroke="#E4572E" stroke-width="2.5" stroke-linecap="round"><path d="M30 236Q48 206 66.6 236"/><path d="M66.6 236Q85 206 103.2 236"/><path d="M103.2 236Q121 206 139.8 236"/></g>
+<g font-family="Nunito" font-weight="800" font-size="10" fill="#E4572E" text-anchor="middle"><text x="48" y="206">+3</text><text x="85" y="206">+3</text><text x="121" y="206">+3</text></g>
+<circle cx="30" cy="236" r="4" fill="#F5A524"/>
+<rect x="20" y="288" width="128" height="16" rx="3" fill="#E9B949"/><g fill="#1D4E89"><polygon points="30,296 34,288 38,296 34,304"/><polygon points="52,296 56,288 60,296 56,304"/><polygon points="74,296 78,288 82,296 78,304"/><polygon points="96,296 100,288 104,296 100,304"/><polygon points="118,296 122,288 126,296 122,304"/><polygon points="140,296 144,288 148,296 144,304"/></g>
+<rect x="20" y="312" width="128" height="96" rx="4" fill="#3B2A1A"/><path d="M24 362H144" stroke="#8A5A2B" stroke-width="3"/><g fill="#E9B949"><rect x="30" y="326" width="22" height="30" rx="5"/><rect x="64" y="326" width="22" height="30" rx="5"/></g><g fill="#B5381A"><rect x="98" y="326" width="22" height="30" rx="5"/></g><g font-family="Fredoka" font-weight="700" font-size="12" fill="#0B3B3A" text-anchor="middle"><text x="41" y="346">10</text><text x="75" y="346">20</text></g><text x="109" y="346" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="12" fill="#FFF">30</text><g fill="#1F9E8F"><circle cx="40" cy="384" r="9"/><circle cx="64" cy="384" r="9"/><circle cx="88" cy="384" r="9"/><circle cx="112" cy="384" r="9"/></g>
+<rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/>
+<ellipse cx="84" cy="508" rx="56" ry="11" fill="#B5381A"/><ellipse cx="84" cy="508" rx="44" ry="8" fill="#E9B949"/><ellipse cx="84" cy="508" rx="28" ry="5" fill="#1D4E89"/>
+<rect y="520" width="168" height="40" fill="#1D4E89"/><g fill="#E9B949"><circle cx="24" cy="540" r="6"/><circle cx="60" cy="540" r="6"/><circle cx="96" cy="540" r="6"/><circle cx="132" cy="540" r="6"/></g>
+</svg>
+<div class="flags" style="{{L1.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><path d="M3 2H21L12 18Z" fill="#E9B949"/><path d="M24 2H42L33 18Z" fill="#B5381A"/><path d="M45 2H63L54 18Z" fill="#1D4E89"/><path d="M66 2H84L75 18Z" fill="#E9B949"/><path d="M87 2H105L96 18Z" fill="#B5381A"/><path d="M108 2H126L117 18Z" fill="#1D4E89"/><path d="M129 2H147L138 18Z" fill="#E9B949"/></svg></div>
+<div style="position:absolute;left:20px;top:312px;width:128px;height:96px;transform-origin:0 50%;background-color:#0B7A75;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 9px);border:3px solid #8A5A2B;box-sizing:border-box;border-radius:4px;{{L1.shutL}}"><div style="position:absolute;right:10px;top:38px;width:12px;height:12px;border-radius:50%;background:#F2B705;border:2px solid #8A5A2B;box-sizing:border-box"></div></div>
+<div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L1.shelf}}"><svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#8A5A2B"/><rect x="5" y="5" width="122" height="40" rx="2" fill="#E9B949"/></svg></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L1.shelf}}">
+<div style="position:absolute;left:22px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#FFF4DC;color:#0B3B3A;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L1.t1}}">4</div>
+<div style="position:absolute;left:53px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#E9B949;color:#0B3B3A;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L1.t2}}">5</div>
+<div style="position:absolute;left:84px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#1D4E89;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L1.t3}}">6</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L1.dim}}"></div>
+</div>
+          </div>
+      </div>
+      <div class="hg" style="left:0;{{g1Style}}">
+        <div class="leaf" style="left:8px;transform:translateZ(-3px)">
+          <div class="face">
+            <svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true">
+              <defs><polygon id="star8" points="15,0 7.4,3.1 10.6,10.6 3.1,7.4 0,15 -3.1,7.4 -10.6,10.6 -7.4,3.1 -15,0 -7.4,-3.1 -10.6,-10.6 -3.1,-7.4 0,-15 3.1,-7.4 10.6,-10.6 7.4,-3.1"/></defs>
+              <rect width="168" height="560" fill="#D6F2EE"/>
+              <rect width="168" height="58" fill="#0B7A75"/>
+              <text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="21" fill="#FFF4DC">ALGERIA</text>
+              <text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#FFF4DC">Bugia · place value</text>
+              <path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#FFD9A0"/>
+              <circle cx="46" cy="116" r="10" fill="#FFF4DC"/>
+              <rect x="94" y="104" width="12" height="46" fill="#0B7A75"/><rect x="92" y="100" width="16" height="6" fill="#0B7A75"/><path d="M95 100a5 7 0 0 1 10 0Z" fill="#E9B949"/>
+              <rect x="116" y="124" width="20" height="26" fill="#1D4E89"/><path d="M116 124a10 9 0 0 1 20 0Z" fill="#1D4E89"/>
+              <rect x="20" y="150" width="128" height="88" rx="4" fill="rgba(0,0,0,.2)"/>
+              <rect x="14" y="246" width="140" height="52" rx="8" fill="rgba(0,0,0,.14)"/>
+              <circle cx="40" cy="322" r="10" fill="#8D5524"/><path d="M24 360l6-28h20l6 28Z" fill="#1D4E89"/><rect x="29" y="309" width="22" height="7" rx="3" fill="#FFF4DC"/>
+              <rect x="66" y="298" width="84" height="40" rx="10" fill="#FFF"/><path d="M70 336l-8 10 18-6Z" fill="#FFF"/>
+              <text x="108" y="315" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10.5" fill="#0B3B3A">Each place is</text>
+              <text x="108" y="329" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10.5" fill="#0B3B3A">10× bigger!</text>
+              <g fill="#E9B949"><circle cx="36" cy="384" r="9"/><circle cx="84" cy="384" r="9"/><circle cx="132" cy="384" r="9"/></g>
+              <g fill="#B5381A"><rect x="23" y="394" width="26" height="34" rx="9"/></g><g fill="#1F4FBF"><rect x="71" y="394" width="26" height="34" rx="9"/></g><g fill="#2E7D32"><rect x="119" y="394" width="26" height="34" rx="9"/></g>
+              <rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/>
+              <rect y="520" width="168" height="40" fill="#1D4E89"/>
+              <g fill="#E9B949"><use href="#star8" transform="translate(24 540) scale(.55)"/><use href="#star8" transform="translate(60 540) scale(.55)"/><use href="#star8" transform="translate(96 540) scale(.55)"/><use href="#star8" transform="translate(132 540) scale(.55)"/></g>
+            </svg>
+            <div class="flags" style="{{L2.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><g><path d="M2 2h18l-9 16Z" fill="#E9B949"/><path d="M24 2h18l-9 16Z" fill="#B5381A"/><path d="M46 2h18l-9 16Z" fill="#1D4E89"/><path d="M68 2h18l-9 16Z" fill="#E9B949"/><path d="M90 2h18l-9 16Z" fill="#B5381A"/><path d="M112 2h18l-9 16Z" fill="#1D4E89"/><path d="M134 2h16l-8 16Z" fill="#E9B949"/></g></svg></div>
+            <div class="flap" style="left:22px;top:154px;width:124px;height:84px;{{L2.flap}}">
+              <svg viewBox="0 0 124 84" width="124" height="84" aria-hidden="true"><rect width="124" height="84" rx="4" fill="#0B3B3A"/><rect x="3" y="3" width="118" height="78" rx="3" fill="none" stroke="#C89B6A" stroke-width="3"/>
+                <g font-family="Fredoka" font-weight="600" font-size="24" fill="#FFF4DC" text-anchor="middle"><rect x="14" y="12" width="28" height="36" rx="4" fill="none" stroke="#FFF4DC" stroke-width="2"/><rect x="48" y="12" width="28" height="36" rx="4" fill="#E9B949"/><rect x="82" y="12" width="28" height="36" rx="4" fill="none" stroke="#FFF4DC" stroke-width="2"/><text x="28" y="41">3</text><text x="62" y="41" fill="#0B3B3A">0</text><text x="96" y="41">7</text></g>
+                <g font-family="Nunito" font-weight="800" font-size="9" fill="#FFD27A" text-anchor="middle"><text x="28" y="60">100</text><text x="62" y="60">10</text><text x="96" y="60">1</text></g>
+                <text x="62" y="75" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="8.5" fill="#CFE8D5">3×100 + 0×10 + 7</text></svg>
+            </div>
+            <div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L2.shelf}}">
+              <svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#8A5A2B"/><rect x="5" y="5" width="122" height="40" rx="2" fill="#2B3A33"/><g font-family="Fredoka" font-weight="600" font-size="22" fill="#F5E6C8" text-anchor="middle"><text x="26" y="34">1</text><text x="66" y="34">2</text><text x="106" y="34">3</text></g><path d="M46 8V42M86 8V42" stroke="#F5E6C8" stroke-width="1" stroke-dasharray="3 3"/></svg>
+            </div>
+            <div style="position:absolute;left:24px;top:108px;width:30px;height:42px;transform-origin:0 50%;background-color:#E9B949;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L2.shutL}}"></div>
+<div style="position:absolute;left:114px;top:108px;width:30px;height:42px;transform-origin:100% 50%;background-color:#E9B949;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L2.shutR}}"></div>
+<div style="position:absolute;left:83px;top:84px;width:2px;height:30px;background:#8A5A2B"></div><svg viewBox="0 0 40 28" width="40" height="28" style="position:absolute;left:64px;top:112px" aria-hidden="true"><path d="M6 14L20 10L34 14L20 20Z" fill="#1D4E89"/><path d="M20 10L6 2L16 14Z" class="wg" fill="#E9B949"/><path d="M20 10L34 2L24 14Z" class="wg" fill="#E9B949"/><path d="M34 14L39 8L36 15Z" fill="#1D4E89"/><path d="M6 14L1 18L7 16Z" fill="#1D4E89"/></svg>
+<div style="position:absolute;left:20px;top:254px;width:128px;height:38px;overflow:hidden;border-radius:6px;background:#0B3B3A;box-shadow:inset 0 0 0 2px #E9B949"><div style="position:absolute;left:0;top:0;width:128px;height:38px;display:flex;align-items:center;justify-content:space-around;{{L2.slide}}"><span style="width:32px;height:28px;border-radius:5px;background:#FFF4DC;color:#B5381A;font:700 20px/28px Fredoka,sans-serif;text-align:center">3</span><span style="width:32px;height:28px;border-radius:5px;background:#E9B949;color:#0B3B3A;font:700 20px/28px Fredoka,sans-serif;text-align:center">0</span><span style="width:32px;height:28px;border-radius:5px;background:#FFF4DC;color:#1D4E89;font:700 20px/28px Fredoka,sans-serif;text-align:center">7</span></div><div style="position:absolute;right:0;top:0;width:8px;height:38px;background:#E9B949"></div></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L2.shelf}}">
+<div style="position:absolute;left:26px;top:28px;width:22px;height:18px;transform-origin:50% 100%;background:#FFF4DC;color:#0B3B3A;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L2.t1}}">1</div>
+<div style="position:absolute;left:54px;top:18px;width:22px;height:28px;transform-origin:50% 100%;background:#E9B949;color:#0B3B3A;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L2.t2}}">10</div>
+<div style="position:absolute;left:82px;top:8px;width:30px;height:38px;transform-origin:50% 100%;background:#1D4E89;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L2.t3}}">100</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L2.dim}}"></div>
+            
+          </div>
+          <div class="face back">
+<svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true"><rect width="168" height="560" fill="#DCE8FF"/><rect width="168" height="58" fill="#1F4FBF"/><text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="21" fill="#FFF4DC">ITALY</text><text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#FFF4DC">lo studio</text>
+<path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#BFE3FA"/>
+<path d="M24 150Q50 112 84 136T144 126V150Z" fill="#7FBF6A"/><path d="M24 150Q70 130 110 144T144 142V150Z" fill="#4F9A4A"/>
+<g fill="#2E7D32"><path d="M44 142l5-26 5 26Z"/><path d="M118 138l5-30 5 30Z"/></g><circle cx="100" cy="100" r="9" fill="#FFD27A"/>
+<rect x="16" y="164" width="136" height="118" rx="6" fill="#FFF" stroke="#1F4FBF" stroke-width="3"/>
+<rect x="32" y="176" width="104" height="82" fill="#BFE3FA" stroke="#8A5A2B" stroke-width="3"/>
+<path d="M84 206L40 258H128Z" fill="#C9A66B"/><path d="M84 206L60 258M84 206L84 258M84 206L108 258" stroke="#8A5A2B" stroke-width="1.2" fill="none"/>
+<g fill="#4F9A4A"><path d="M34 258V222l22 36Z"/><path d="M134 258V222l-22 36Z"/></g><circle cx="84" cy="206" r="3.2" fill="#E4572E"/>
+<path d="M60 262L52 282M108 262L116 282M84 262V282" stroke="#8A5A2B" stroke-width="3"/>
+<rect x="20" y="288" width="128" height="16" rx="3" fill="#F2B705"/><g stroke="#4A2A00" stroke-width="1.5"><path d="M26 288V300"/><path d="M34 288V296"/><path d="M42 288V300"/><path d="M50 288V296"/><path d="M58 288V300"/><path d="M66 288V296"/><path d="M74 288V300"/><path d="M82 288V296"/><path d="M90 288V300"/><path d="M98 288V296"/><path d="M106 288V300"/><path d="M114 288V296"/><path d="M122 288V300"/><path d="M130 288V296"/><path d="M138 288V300"/></g>
+<rect x="20" y="312" width="128" height="96" rx="4" fill="#3B2A1A"/><path d="M24 362H144" stroke="#8A5A2B" stroke-width="3"/><g fill="#E4572E"><rect x="30" y="322" width="16" height="32" rx="4"/></g><g fill="#F2B705"><rect x="54" y="322" width="16" height="32" rx="4"/></g><g fill="#1F4FBF"><rect x="78" y="322" width="16" height="32" rx="4"/></g><g fill="#2E7D32"><rect x="102" y="322" width="16" height="32" rx="4"/></g><path d="M34 380H128" stroke="#C9A66B" stroke-width="6" stroke-linecap="round"/><circle cx="130" cy="386" r="8" fill="#FFF4DC"/><path d="M130 378V394M122 386H138" stroke="#8A5A2B" stroke-width="1.5"/>
+<rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/>
+<path d="M70 520L84 464L98 520Z" fill="#8A5A2B"/><rect x="62" y="470" width="44" height="30" fill="#FFF" stroke="#8A5A2B" stroke-width="3"/><path d="M84 478L68 498H100Z" fill="#E4572E"/>
+<rect y="520" width="168" height="40" fill="#F2E6CF"/><g fill="#1F4FBF"><rect x="0" y="520" width="28" height="20"/><rect x="56" y="520" width="28" height="20"/><rect x="112" y="520" width="28" height="20"/><rect x="28" y="540" width="28" height="20"/><rect x="84" y="540" width="28" height="20"/><rect x="140" y="540" width="28" height="20"/></g>
+</svg>
+<div class="flags" style="{{L2.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><path d="M3 2H21L12 18Z" fill="#E4572E"/><path d="M24 2H42L33 18Z" fill="#FFF4DC"/><path d="M45 2H63L54 18Z" fill="#2E7D32"/><path d="M66 2H84L75 18Z" fill="#E4572E"/><path d="M87 2H105L96 18Z" fill="#FFF4DC"/><path d="M108 2H126L117 18Z" fill="#2E7D32"/><path d="M129 2H147L138 18Z" fill="#E4572E"/></svg></div>
+<div style="position:absolute;left:20px;top:312px;width:128px;height:96px;transform-origin:0 50%;background-color:#1F4FBF;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 9px);border:3px solid #8A5A2B;box-sizing:border-box;border-radius:4px;{{L2.shutL}}"><div style="position:absolute;right:10px;top:38px;width:12px;height:12px;border-radius:50%;background:#F2B705;border:2px solid #8A5A2B;box-sizing:border-box"></div></div>
+<div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L2.shelf}}"><svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#8A5A2B"/><rect x="5" y="5" width="122" height="40" rx="2" fill="#F5EBD3"/></svg></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L2.shelf}}">
+<div style="position:absolute;left:22px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#FFF4DC;color:#0F2A5E;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L2.t1}}">I</div>
+<div style="position:absolute;left:53px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#E4572E;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L2.t2}}">V</div>
+<div style="position:absolute;left:84px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#2E7D32;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L2.t3}}">X</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L2.dim}}"></div>
+</div>
+        </div>
+      </div>
+      <div class="hg" style="left:0;{{g2Style}}">
+        <div class="leaf" style="left:8px;transform:translateZ(-6px)">
+          <div class="face">
+            <svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true">
+              <rect width="168" height="560" fill="#FFE1D0"/>
+              <rect width="168" height="58" fill="#B5381A"/>
+              <text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="19" fill="#FFF4DC">SPAIN &amp; ITALY</text>
+              <text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10.5" fill="#FFF4DC">ledgers meet perspective</text>
+              <path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#9AD7F2"/>
+              <rect x="64" y="96" width="24" height="54" fill="#C2410C"/><rect x="62" y="90" width="28" height="8" fill="#9A3412"/><rect x="68" y="80" width="16" height="10" fill="#C2410C"/><path d="M68 80a8 8 0 0 1 16 0Z" fill="#F2B705"/>
+              <rect x="98" y="122" width="30" height="28" fill="#E9A66B"/><circle cx="42" cy="112" r="9" fill="#FFF4DC"/>
+              <rect x="20" y="150" width="128" height="88" rx="4" fill="rgba(0,0,0,.2)"/>
+              <rect x="14" y="246" width="140" height="52" rx="8" fill="rgba(0,0,0,.14)"/>
+              <circle cx="40" cy="334" r="10" fill="#8D5524"/><path d="M24 372l6-28h20l6 28Z" fill="#7C2D12"/><path d="M28 328h24l-4-12H32Z" fill="#1F1F1F"/>
+              <rect x="66" y="318" width="84" height="40" rx="10" fill="#FFF"/><path d="M70 356l-8 10 18-6Z" fill="#FFF"/>
+              <text x="108" y="335" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10.5" fill="#4A1B0C">¡Cuentas</text>
+              <text x="108" y="349" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10.5" fill="#4A1B0C">claras!</text>
+              <g fill="#8D5524"><circle cx="36" cy="392" r="9"/><circle cx="84" cy="392" r="9"/><circle cx="132" cy="392" r="9"/></g>
+              <rect x="23" y="402" width="26" height="28" rx="9" fill="#F2B705"/><rect x="71" y="402" width="26" height="28" rx="9" fill="#0B7A75"/><rect x="119" y="402" width="26" height="28" rx="9" fill="#1F4FBF"/>
+              <rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/>
+              <rect y="520" width="168" height="40" fill="#C2410C"/><path d="M0 540H168M28 520V560M56 520V560M84 520V560M112 520V560M140 520V560" stroke="#9A3412" stroke-width="2"/>
+              <text x="84" y="552" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="10" fill="#FFF4DC" letter-spacing="2">SEVILLE · TOLEDO</text>
+            </svg>
+            <div class="flags" style="{{L3.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><g><path d="M2 2h18l-9 16Z" fill="#F2B705"/><path d="M24 2h18l-9 16Z" fill="#B5381A"/><path d="M46 2h18l-9 16Z" fill="#F2B705"/><path d="M68 2h18l-9 16Z" fill="#B5381A"/><path d="M90 2h18l-9 16Z" fill="#F2B705"/><path d="M112 2h18l-9 16Z" fill="#B5381A"/><path d="M134 2h16l-8 16Z" fill="#F2B705"/></g></svg></div>
+            <div class="flap" style="left:22px;top:154px;width:124px;height:84px;{{L3.flap}}">
+              <svg viewBox="0 0 124 84" width="124" height="84" aria-hidden="true"><rect width="124" height="84" rx="4" fill="#4A1B0C"/><rect x="3" y="3" width="118" height="78" rx="3" fill="none" stroke="#C89B6A" stroke-width="3"/>
+                <g font-family="Fredoka" font-weight="600" fill="#FFF4DC" text-anchor="middle"><text x="34" y="20" font-size="12">DEBE</text><text x="90" y="20" font-size="12">HABER</text></g>
+                <path d="M62 8V76M10 25H114M10 68H114" stroke="#FFF4DC" stroke-width="1.5"/>
+                <g font-family="Nunito" font-weight="800" font-size="11" fill="#FFD27A" text-anchor="middle"><text x="34" y="40">120</text><text x="34" y="56">30</text><text x="90" y="40">90</text><text x="90" y="56">60</text></g>
+                <g font-family="Fredoka" font-weight="600" font-size="12" fill="#FFF4DC" text-anchor="middle"><text x="34" y="80">150</text><text x="90" y="80">150</text></g></svg>
+            </div>
+            <div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L3.shelf}}">
+              <svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#8A5A2B"/><rect x="6" y="6" width="56" height="38" rx="2" fill="#FFF9E8"/><rect x="66" y="6" width="38" height="38" rx="2" fill="#FFF9E8"/><path d="M12 16H56M12 24H56M12 32H56M72 16H98M72 24H98M72 32H98" stroke="#B7791F" stroke-width="1.5"/><path d="M64 6V44" stroke="#8A5A2B" stroke-width="2"/><g fill="#F2B705" stroke="#B7791F" stroke-width="1.5"><circle cx="116" cy="16" r="7"/><circle cx="116" cy="30" r="7"/><circle cx="102" cy="40" r="5"/></g></svg>
+            </div>
+            <div style="position:absolute;left:24px;top:108px;width:30px;height:42px;transform-origin:0 50%;background-color:#1F9E8F;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L3.shutL}}"></div>
+<div style="position:absolute;left:114px;top:108px;width:30px;height:42px;transform-origin:100% 50%;background-color:#1F9E8F;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L3.shutR}}"></div>
+<div style="position:absolute;left:83px;top:84px;width:2px;height:30px;background:#8A5A2B"></div><svg viewBox="0 0 40 28" width="40" height="28" style="position:absolute;left:64px;top:112px" aria-hidden="true"><path d="M6 14L20 10L34 14L20 20Z" fill="#B5381A"/><path d="M20 10L6 2L16 14Z" class="wg" fill="#F2B705"/><path d="M20 10L34 2L24 14Z" class="wg" fill="#F2B705"/><path d="M34 14L39 8L36 15Z" fill="#B5381A"/><path d="M6 14L1 18L7 16Z" fill="#B5381A"/></svg>
+<div style="position:absolute;left:20px;top:256px;width:22px;height:40px;transform-origin:50% 100%;{{L3.rise}}"><div style="position:absolute;left:0;top:24px;width:22px;height:8px;border-radius:50%;background:#F2B705;border:1.5px solid #B7791F;box-sizing:border-box"></div><div style="position:absolute;left:0;top:17px;width:22px;height:8px;border-radius:50%;background:#F2B705;border:1.5px solid #B7791F;box-sizing:border-box"></div><div style="position:absolute;left:0;top:10px;width:22px;height:8px;border-radius:50%;background:#F2B705;border:1.5px solid #B7791F;box-sizing:border-box"></div><div style="position:absolute;left:0;top:3px;width:22px;height:8px;border-radius:50%;background:#F2B705;border:1.5px solid #B7791F;box-sizing:border-box"></div></div>
+<div style="position:absolute;left:46px;top:250px;width:60px;height:46px"><div style="position:absolute;left:27px;top:14px;width:6px;height:30px;background:#8A5A2B"></div><div style="position:absolute;left:16px;top:42px;width:28px;height:4px;border-radius:2px;background:#8A5A2B"></div><div style="position:absolute;left:2px;top:12px;width:56px;height:4px;border-radius:2px;background:#8A5A2B;transform-origin:50% 50%;{{L3.beam}}"><div style="position:absolute;left:-3px;top:3px;width:16px;height:12px;border-bottom:4px solid #F2B705;border-left:1px solid #8A5A2B;border-right:1px solid #8A5A2B;border-radius:0 0 9px 9px;box-sizing:border-box"></div><div style="position:absolute;right:-3px;top:3px;width:16px;height:12px;border-bottom:4px solid #B5381A;border-left:1px solid #8A5A2B;border-right:1px solid #8A5A2B;border-radius:0 0 9px 9px;box-sizing:border-box"></div></div></div>
+<div style="position:absolute;left:110px;top:252px;width:44px;height:44px"><div style="position:absolute;left:19px;top:4px;width:6px;height:38px;border-radius:3px;transform-origin:50% 100%;{{L3.petals.0.style}}"></div><div style="position:absolute;left:19px;top:4px;width:6px;height:38px;border-radius:3px;transform-origin:50% 100%;{{L3.petals.1.style}}"></div><div style="position:absolute;left:19px;top:4px;width:6px;height:38px;border-radius:3px;transform-origin:50% 100%;{{L3.petals.2.style}}"></div><div style="position:absolute;left:19px;top:4px;width:6px;height:38px;border-radius:3px;transform-origin:50% 100%;{{L3.petals.3.style}}"></div><div style="position:absolute;left:19px;top:4px;width:6px;height:38px;border-radius:3px;transform-origin:50% 100%;{{L3.petals.4.style}}"></div><div style="position:absolute;left:19px;top:4px;width:6px;height:38px;border-radius:3px;transform-origin:50% 100%;{{L3.petals.5.style}}"></div><div style="position:absolute;left:19px;top:4px;width:6px;height:38px;border-radius:3px;transform-origin:50% 100%;{{L3.petals.6.style}}"></div></div>
+<div style="position:absolute;left:129px;top:288px;width:6px;height:8px;border-radius:50%;background:#8A5A2B"></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L3.shelf}}">
+<div style="position:absolute;left:22px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#F2B705;color:#4A1B0C;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L3.t1}}">+</div>
+<div style="position:absolute;left:53px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#1F9E8F;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L3.t2}}">=</div>
+<div style="position:absolute;left:84px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#B5381A;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L3.t3}}">−</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L3.dim}}"></div>
+          </div>
+          <div class="face back">
+<svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true"><rect width="168" height="560" fill="#1B1448"/><rect width="168" height="58" fill="#5B3FA8"/><text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="17" fill="#FFE9A8">SECRET LESSON</text><text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#E4DBFF">for humanity</text><path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#241A66"/><g fill="#FFF4DC"><circle cx="44" cy="100" r="1.8"/><circle cx="66" cy="88" r="1.3"/><circle cx="102" cy="96" r="1.6"/><circle cx="124" cy="112" r="1.3"/><circle cx="84" cy="80" r="1.5"/><circle cx="36" cy="126" r="1.2"/></g><circle cx="84" cy="118" r="20" fill="#F5A524" opacity=".25"/><circle cx="84" cy="118" r="11" fill="#FFD27A"/><g stroke="#FFD27A" stroke-width="1.6" opacity=".7"><path d="M84 92V84M84 144V152M58 118H50M118 118H110M66 100L60 94M102 100L108 94M66 136L60 142M102 136L108 142"/></g><rect x="16" y="164" width="136" height="124" rx="6" fill="#2A1F6B" stroke="#F5A524" stroke-width="3"/><text x="84" y="180" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="9.5" fill="#FFE9A8">MACHINE PROVES · HUMAN FINDS</text><path d="M84 186V262" stroke="#5B3FA8" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="40" y="186" width="2" height="7" fill="#B7A3FF"/><circle cx="41" cy="185" r="2.4" fill="#F472B6"/><rect x="26" y="193" width="30" height="20" rx="5" fill="#B7A3FF"/><circle cx="35" cy="202" r="3.4" fill="#0F0A33"/><circle cx="47" cy="202" r="3.4" fill="#0F0A33"/><circle cx="36" cy="201" r="1.1" fill="#7CFFB2"/><circle cx="48" cy="201" r="1.1" fill="#7CFFB2"/><rect x="22" y="216" width="58" height="42" rx="5" fill="#2A1F6B" stroke="#B7A3FF" stroke-width="1.5"/><text x="28" y="227" font-family="Nunito" font-weight="800" font-size="8" fill="#E4DBFF">Riemann</text><path d="M68 224l2.4 2.6l4.6-5.4" stroke="#7CFFB2" stroke-width="1.8" fill="none"/><text x="28" y="236" font-family="Nunito" font-weight="800" font-size="8" fill="#E4DBFF">P vs NP</text><path d="M68 233l2.4 2.6l4.6-5.4" stroke="#7CFFB2" stroke-width="1.8" fill="none"/><text x="28" y="245" font-family="Nunito" font-weight="800" font-size="8" fill="#E4DBFF">Navier</text><path d="M68 242l2.4 2.6l4.6-5.4" stroke="#7CFFB2" stroke-width="1.8" fill="none"/><text x="28" y="254" font-family="Nunito" font-weight="800" font-size="8" fill="#E4DBFF">Hodge</text><path d="M68 251l2.4 2.6l4.6-5.4" stroke="#7CFFB2" stroke-width="1.8" fill="none"/><circle cx="118" cy="199" r="6" fill="#F2C9A0"/><path d="M118 205l-10 8 -3 26h26l-3 -26Z" fill="#0B7A75"/><path d="M127 214L136 206" stroke="#F2C9A0" stroke-width="2.4"/><circle cx="138" cy="203" r="9" fill="#F5A524" opacity=".35"/><rect x="134" y="201" width="8" height="10" rx="2" fill="#FFD27A"/><path d="M110 239h-8M126 239h8" stroke="#2A1F6B" stroke-width="3"/><path d="M100 188l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1Z" fill="#FFD27A"/><text x="122" y="188" font-family="Fredoka" font-weight="700" font-size="9" fill="#FFD27A">new!</text><g font-family="Nunito" font-weight="800" font-size="8" fill="#E4DBFF" text-anchor="middle"><text x="51" y="270">solves the known</text><text x="118" y="270">asks the unknown</text></g><text x="84" y="283" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="11" fill="#FFD27A">Together, in peace.</text><rect x="20" y="294" width="128" height="14" rx="3" fill="#5B3FA8"/><g fill="#FFD27A"><circle cx="34" cy="301" r="3.5"/><circle cx="58" cy="301" r="3.5"/><circle cx="84" cy="301" r="3.5"/><circle cx="110" cy="301" r="3.5"/><circle cx="134" cy="301" r="3.5"/></g><rect x="20" y="312" width="128" height="96" rx="4" fill="#0F0A33"/><path d="M24 362H144" stroke="#5B3FA8" stroke-width="3"/><g fill="none" stroke="#FFD27A" stroke-width="1.6"><path d="M36 340L52 336M36 340L52 346"/><path d="M70 340L88 336M70 340L88 346"/></g><g fill="#FFD27A"><circle cx="44" cy="332" r="4"/><circle cx="84" cy="332" r="4"/><circle cx="124" cy="332" r="4"/></g><path d="M44 332L84 332L124 332" stroke="#FFD27A" stroke-width="1.4"/><circle cx="32.0" cy="372" r="5" fill="#8D5524"/><path d="M0.0 378 h-9 l-3 20 h24 l-3 -20 Z" fill="#F5A524" transform="translate(32.0 0)"/><path d="M38.0 389 H46.8" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="52.8" cy="372" r="5" fill="#F2C9A0"/><path d="M0.0 378 h-9 l-3 20 h24 l-3 -20 Z" fill="#0B7A75" transform="translate(52.8 0)"/><path d="M58.8 389 H67.6" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="73.6" cy="372" r="5" fill="#8D5524"/><path d="M0.0 378 h-9 l-3 20 h24 l-3 -20 Z" fill="#B5381A" transform="translate(73.6 0)"/><path d="M79.6 389 H88.4" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="94.4" cy="372" r="5" fill="#F2C9A0"/><path d="M0.0 378 h-9 l-3 20 h24 l-3 -20 Z" fill="#1F4FBF" transform="translate(94.4 0)"/><path d="M100.4 389 H109.2" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="115.2" cy="372" r="5" fill="#8D5524"/><path d="M0.0 378 h-9 l-3 20 h24 l-3 -20 Z" fill="#F472B6" transform="translate(115.2 0)"/><path d="M121.2 389 H130.0" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="136.0" cy="372" r="5" fill="#F2C9A0"/><path d="M0.0 378 h-9 l-3 20 h24 l-3 -20 Z" fill="#2E9E5B" transform="translate(136.0 0)"/><rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/><circle cx="84" cy="502" r="12" fill="#F5A524" opacity=".3"/><circle cx="84" cy="502" r="6" fill="#FFD27A"/><rect y="520" width="168" height="40" fill="#15103F"/><g fill="#F5A524"><circle cx="24" cy="540" r="3"/><circle cx="60" cy="540" r="3"/><circle cx="96" cy="540" r="3"/><circle cx="132" cy="540" r="3"/></g></svg>
+<div class="flags" style="{{L3.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><path d="M3 2H21L12 18Z" fill="#FFD27A"/><path d="M24 2H42L33 18Z" fill="#B7A3FF"/><path d="M45 2H63L54 18Z" fill="#F472B6"/><path d="M66 2H84L75 18Z" fill="#FFD27A"/><path d="M87 2H105L96 18Z" fill="#B7A3FF"/><path d="M108 2H126L117 18Z" fill="#F472B6"/><path d="M129 2H147L138 18Z" fill="#FFD27A"/></svg></div>
+<div style="position:absolute;left:20px;top:312px;width:128px;height:96px;transform-origin:0 50%;background-color:#4B34A8;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px);border:3px solid #F5A524;box-sizing:border-box;border-radius:4px;{{L3.shutL}}"><div style="position:absolute;right:10px;top:38px;width:12px;height:12px;border-radius:50%;background:#FFD27A;border:2px solid #8A5A2B;box-sizing:border-box"></div></div>
+<div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L3.shelf}}"><svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#3B2A8A"/><rect x="5" y="5" width="122" height="40" rx="2" fill="#2A1F6B"/></svg></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L3.shelf}}">
+<div style="position:absolute;left:22px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#F5A524;color:#2A1000;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L3.t1}}">∞</div>
+<div style="position:absolute;left:53px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#B7A3FF;color:#1B1448;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L3.t2}}">+</div>
+<div style="position:absolute;left:84px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#F472B6;color:#3A0A28;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L3.t3}}">=</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L3.dim}}"></div>
+</div>
+        </div>
+      </div>
+      <div class="hg" style="left:0;{{g3Style}}">
+        <div class="leaf" style="left:8px;transform:translateZ(-9px)">
+            <div class="face">
+<svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true"><rect width="168" height="560" fill="#1B1448"/><rect width="168" height="58" fill="#5B3FA8"/><text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="17" fill="#FFE9A8">SECRET LESSON</text><text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#E4DBFF">for humanity</text><path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#241A66"/><g fill="#FFF4DC"><circle cx="50" cy="100" r="1.6"/><circle cx="118" cy="98" r="1.6"/><circle cx="84" cy="130" r="1.2"/><circle cx="36" cy="132" r="1.2"/><circle cx="134" cy="130" r="1.2"/></g><rect x="20" y="150" width="128" height="88" rx="4" fill="rgba(0,0,0,.25)"/><ellipse cx="84" cy="300" rx="56" ry="14" fill="#F5A524" opacity=".22"/><circle cx="22.0" cy="296" r="5" fill="#8D5524"/><path d="M0.0 302 h-9 l-3 28 h24 l-3 -28 Z" fill="#F5A524" transform="translate(22.0 0)"/><path d="M28.0 313 H36.7" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="42.7" cy="296" r="5" fill="#F2C9A0"/><path d="M0.0 302 h-9 l-3 28 h24 l-3 -28 Z" fill="#0B7A75" transform="translate(42.7 0)"/><path d="M48.7 313 H57.3" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="63.3" cy="296" r="5" fill="#8D5524"/><path d="M0.0 302 h-9 l-3 28 h24 l-3 -28 Z" fill="#B5381A" transform="translate(63.3 0)"/><path d="M69.3 313 H78.0" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="84.0" cy="296" r="5" fill="#F2C9A0"/><path d="M0.0 302 h-9 l-3 28 h24 l-3 -28 Z" fill="#1F4FBF" transform="translate(84.0 0)"/><path d="M90.0 313 H98.7" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="104.7" cy="296" r="5" fill="#8D5524"/><path d="M0.0 302 h-9 l-3 28 h24 l-3 -28 Z" fill="#F472B6" transform="translate(104.7 0)"/><path d="M110.7 313 H119.3" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="125.3" cy="296" r="5" fill="#F2C9A0"/><path d="M0.0 302 h-9 l-3 28 h24 l-3 -28 Z" fill="#2E9E5B" transform="translate(125.3 0)"/><path d="M131.3 313 H140.0" stroke="#FFF4DC" stroke-width="2.4"/><circle cx="146.0" cy="296" r="5" fill="#8D5524"/><path d="M0.0 302 h-9 l-3 28 h24 l-3 -28 Z" fill="#7C3AED" transform="translate(146.0 0)"/><rect x="12" y="352" width="144" height="62" rx="12" fill="#FFF4DC"/><path d="M60 412l-8 14 20-12Z" fill="#FFF4DC"/><g font-family="Nunito" font-weight="800" font-size="10.5" fill="#2A1F6B" text-anchor="middle"><text x="84" y="371">Knowledge shared in peace,</text><text x="84" y="385">across every land and age,</text><text x="84" y="399">is the greatest mind there is.</text></g><rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/><rect y="520" width="168" height="40" fill="#15103F"/><g font-family="Nunito" font-weight="800" font-size="9" fill="#FFD27A" text-anchor="middle"><text x="84" y="535">Greater than kings or silicon</text><text x="84" y="549">or any algorithm. Undefeated.</text></g></svg>
+<div class="flags" style="{{L4.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><path d="M3 2H21L12 18Z" fill="#FFD27A"/><path d="M24 2H42L33 18Z" fill="#B7A3FF"/><path d="M45 2H63L54 18Z" fill="#F472B6"/><path d="M66 2H84L75 18Z" fill="#FFD27A"/><path d="M87 2H105L96 18Z" fill="#B7A3FF"/><path d="M108 2H126L117 18Z" fill="#F472B6"/><path d="M129 2H147L138 18Z" fill="#FFD27A"/></svg></div>
+<div class="flap" style="left:22px;top:154px;width:124px;height:84px;{{L4.flap}}"><svg viewBox="0 0 124 84" width="124" height="84" aria-hidden="true"><rect width="124" height="84" rx="4" fill="#0F0A33"/><rect x="3" y="3" width="118" height="78" rx="3" fill="none" stroke="#F5A524" stroke-width="3"/><g stroke="#B7A3FF" stroke-width="1.2" fill="none"><path d="M24 54L46 30L72 46L98 26M46 30L40 66M72 46L66 70M72 46L100 62M98 26L102 62"/></g><g fill="#FFD27A"><circle cx="24" cy="54" r="4"/><circle cx="46" cy="30" r="4"/><circle cx="72" cy="46" r="5"/><circle cx="98" cy="26" r="4"/><circle cx="40" cy="66" r="3.5"/><circle cx="66" cy="70" r="3.5"/><circle cx="100" cy="62" r="3.5"/><circle cx="102" cy="62" r="3"/></g><text x="62" y="16" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="9" fill="#FFE9A8">every mind, joined</text></svg></div>
+<div style="position:absolute;left:24px;top:108px;width:30px;height:42px;transform-origin:0 50%;background-color:#4B34A8;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L4.shutL}}"></div>
+<div style="position:absolute;left:114px;top:108px;width:30px;height:42px;transform-origin:100% 50%;background-color:#4B34A8;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px);border:2px solid #8A5A2B;box-sizing:border-box;{{L4.shutR}}"></div>
+<div style="position:absolute;left:83px;top:84px;width:2px;height:30px;background:#8A5A2B"></div><svg viewBox="0 0 40 28" width="40" height="28" style="position:absolute;left:64px;top:112px" aria-hidden="true"><path d="M6 14L20 10L34 14L20 20Z" fill="#FFD27A"/><path d="M20 10L6 2L16 14Z" class="wg" fill="#FFF4DC"/><path d="M20 10L34 2L24 14Z" class="wg" fill="#FFF4DC"/><path d="M34 14L39 8L36 15Z" fill="#FFD27A"/><path d="M6 14L1 18L7 16Z" fill="#FFD27A"/></svg>
+<div style="position:absolute;left:51px;top:252px;width:66px;height:46px"><div style="position:absolute;left:25px;top:8px;width:16px;height:36px;border-radius:50% 50% 0 0;transform-origin:50% 100%;{{L4.petals.0.style}}"></div><div style="position:absolute;left:25px;top:8px;width:16px;height:36px;border-radius:50% 50% 0 0;transform-origin:50% 100%;{{L4.petals.1.style}}"></div><div style="position:absolute;left:25px;top:8px;width:16px;height:36px;border-radius:50% 50% 0 0;transform-origin:50% 100%;{{L4.petals.2.style}}"></div><div style="position:absolute;left:25px;top:8px;width:16px;height:36px;border-radius:50% 50% 0 0;transform-origin:50% 100%;{{L4.petals.3.style}}"></div><div style="position:absolute;left:25px;top:8px;width:16px;height:36px;border-radius:50% 50% 0 0;transform-origin:50% 100%;{{L4.petals.4.style}}"></div><div style="position:absolute;left:25px;top:8px;width:16px;height:36px;border-radius:50% 50% 0 0;transform-origin:50% 100%;{{L4.petals.5.style}}"></div><div style="position:absolute;left:25px;top:8px;width:16px;height:36px;border-radius:50% 50% 0 0;transform-origin:50% 100%;{{L4.petals.6.style}}"></div></div>
+<div style="position:absolute;left:73px;top:290px;width:22px;height:6px;background:#8A5A2B;border-radius:2px"></div>
+<div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L4.shelf}}"><svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#3B2A8A"/><rect x="5" y="5" width="122" height="40" rx="2" fill="#2A1F6B"/></svg></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L4.shelf}}">
+<div style="position:absolute;left:22px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#F5A524;color:#2A1000;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L4.t1}}">∞</div>
+<div style="position:absolute;left:53px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#B7A3FF;color:#1B1448;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L4.t2}}">+</div>
+<div style="position:absolute;left:84px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#F472B6;color:#3A0A28;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,sans-serif;{{L4.t3}}">=</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L4.dim}}"></div>
+</div>
+            <div class="face back">
+<svg class="art" viewBox="0 0 168 560" width="168" height="560" aria-hidden="true"><rect width="168" height="560" fill="#FDE7B0"/><rect width="168" height="58" fill="#F5A524"/><text x="84" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="21" fill="#3B1D00">INDIA</text><text x="84" y="46" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#3B1D00">the library</text>
+<path d="M24 150V120A60 36 0 0 1 144 120V150Z" fill="#8FD3F4"/>
+<rect x="76" y="108" width="12" height="42" fill="#8A5A2B"/><g fill="#2E9E5B"><circle cx="66" cy="104" r="16"/><circle cx="98" cy="104" r="16"/><circle cx="82" cy="92" r="16"/></g>
+<ellipse cx="124" cy="136" rx="9" ry="6" fill="#1F4FBF"/><circle cx="131" cy="128" r="4" fill="#1F4FBF"/><path d="M118 138L108 148M120 138L114 150" stroke="#2E9E5B" stroke-width="3"/>
+<rect x="16" y="164" width="136" height="124" rx="4" fill="#B7791F" stroke="#8A5A2B" stroke-width="3"/>
+<g stroke="#8A5A2B" stroke-width="4"><path d="M18 200H150M18 242H150"/></g>
+<g><rect x="24" y="176" width="11" height="20" fill="#D9480F"/><rect x="38" y="172" width="11" height="24" fill="#0F7B3F"/><rect x="52" y="172" width="11" height="24" fill="#1F4FBF"/><rect x="66" y="176" width="11" height="20" fill="#F472B6"/><rect x="80" y="172" width="11" height="24" fill="#7C3AED"/><rect x="94" y="172" width="11" height="24" fill="#D9480F"/><rect x="108" y="176" width="11" height="20" fill="#0F7B3F"/><rect x="122" y="172" width="11" height="24" fill="#1F4FBF"/></g>
+<g><rect x="24" y="218" width="11" height="20" fill="#F472B6"/><rect x="38" y="214" width="11" height="24" fill="#1F4FBF"/><rect x="52" y="218" width="11" height="20" fill="#D9480F"/><rect x="66" y="214" width="11" height="24" fill="#0F7B3F"/><rect x="80" y="218" width="11" height="20" fill="#F472B6"/><rect x="94" y="214" width="11" height="24" fill="#7C3AED"/><rect x="108" y="218" width="11" height="20" fill="#1F4FBF"/><rect x="122" y="214" width="11" height="24" fill="#D9480F"/></g>
+<g font-family="Noto Sans Devanagari, Nunito" font-weight="600" font-size="9" fill="#FFF" text-anchor="middle"><text x="29" y="195">१</text><text x="43" y="195">२</text><text x="57" y="195">३</text><text x="71" y="195">४</text></g>
+<g fill="#F3D08A" stroke="#8A5A2B"><rect x="24" y="252" width="40" height="30" rx="3"/><rect x="72" y="252" width="30" height="30" rx="3"/><rect x="110" y="252" width="34" height="30" rx="3"/></g><g stroke="#8A5A2B" stroke-width="1.5"><path d="M30 262H58M30 270H58M78 262H96M78 270H96M116 262H138M116 270H138"/></g>
+<rect x="20" y="294" width="128" height="14" rx="3" fill="#0F7B3F"/><g fill="#FFD27A"><circle cx="30" cy="301" r="4"/><circle cx="46" cy="301" r="4"/><circle cx="62" cy="301" r="4"/><circle cx="78" cy="301" r="4"/><circle cx="94" cy="301" r="4"/><circle cx="110" cy="301" r="4"/><circle cx="126" cy="301" r="4"/><circle cx="142" cy="301" r="4"/></g>
+<rect x="20" y="312" width="128" height="96" rx="4" fill="#3B2A1A"/><path d="M24 362H144" stroke="#8A5A2B" stroke-width="3"/><g stroke="#F3D08A" stroke-width="3"><path d="M34 322V352M62 322V352M90 322V352M118 322V352"/></g><g fill="#D9480F"><circle cx="34" cy="330" r="5"/><circle cx="62" cy="336" r="5"/><circle cx="90" cy="342" r="5"/><circle cx="118" cy="348" r="5"/></g><g fill="#F5A524"><circle cx="34" cy="340" r="5"/><circle cx="62" cy="346" r="5"/><circle cx="90" cy="332" r="5"/><circle cx="118" cy="338" r="5"/></g><g fill="#0F7B3F"><rect x="30" y="378" width="30" height="20" rx="5"/><rect x="70" y="378" width="30" height="20" rx="5"/><rect x="110" y="378" width="30" height="20" rx="5"/></g>
+<rect x="18" y="488" width="8" height="32" fill="#8A5A2B"/><rect x="142" y="488" width="8" height="32" fill="#8A5A2B"/>
+<ellipse cx="46" cy="506" rx="22" ry="12" fill="#D9480F"/><ellipse cx="46" cy="504" rx="14" ry="7" fill="#F5A524"/><ellipse cx="116" cy="506" rx="22" ry="12" fill="#0F7B3F"/><ellipse cx="116" cy="504" rx="14" ry="7" fill="#FFD27A"/>
+<rect y="520" width="168" height="40" fill="#C98A4B"/><path d="M0 540H168M42 520V560M84 520V560M126 520V560" stroke="#A8692F" stroke-width="2"/><g fill="#F5A524"><circle cx="21" cy="530" r="5"/><circle cx="63" cy="550" r="5"/><circle cx="105" cy="530" r="5"/><circle cx="147" cy="550" r="5"/></g>
+</svg>
+<div class="flags" style="{{L4.flags}}"><svg width="152" height="20" viewBox="0 0 152 20" aria-hidden="true"><path d="M0 2H152" stroke="#8A5A2B" stroke-width="2"/><path d="M3 2H21L12 18Z" fill="#F472B6"/><path d="M24 2H42L33 18Z" fill="#F5A524"/><path d="M45 2H63L54 18Z" fill="#2E9E5B"/><path d="M66 2H84L75 18Z" fill="#F472B6"/><path d="M87 2H105L96 18Z" fill="#F5A524"/><path d="M108 2H126L117 18Z" fill="#2E9E5B"/><path d="M129 2H147L138 18Z" fill="#F472B6"/></svg></div>
+<div style="position:absolute;left:20px;top:312px;width:128px;height:96px;transform-origin:0 50%;background-color:#0F7B3F;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 9px);border:3px solid #8A5A2B;box-sizing:border-box;border-radius:4px;{{L4.shutL}}"><div style="position:absolute;right:10px;top:38px;width:12px;height:12px;border-radius:50%;background:#F2B705;border:2px solid #8A5A2B;box-sizing:border-box"></div></div>
+<div class="shelf" style="left:18px;top:430px;width:132px;height:50px;{{L4.shelf}}"><svg viewBox="0 0 132 50" width="132" height="50" aria-hidden="true"><rect width="132" height="50" rx="3" fill="#8A5A2B"/><rect x="5" y="5" width="122" height="40" rx="2" fill="#F3D08A"/></svg></div>
+<div class="shelf2" style="left:18px;top:430px;width:132px;height:50px;{{L4.shelf}}">
+<div style="position:absolute;left:22px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#F5A524;color:#3B1D00;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L4.t1}}">५</div>
+<div style="position:absolute;left:53px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#0F7B3F;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L4.t2}}">६</div>
+<div style="position:absolute;left:84px;top:14px;width:26px;height:32px;transform-origin:50% 100%;background:#D9480F;color:#FFFFFF;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font:700 14px Fredoka,'Noto Sans Devanagari',sans-serif;{{L4.t3}}">७</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(20,24,58,.6);pointer-events:none;{{L4.dim}}"></div>
+</div>
+          </div>
+      </div>
+     </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:34px;top:130px;height:560px;width:60px;border-left:2px solid #C9CCEB;border-top:2px solid #C9CCEB;border-bottom:2px solid #C9CCEB;width:14px"></div>
+  
+  
+</div>
+</div></div>
+<div class="pcap">Each panel is 5 ft × 1.5 ft. In the picture, 1 ft ≈ 112 px.</div>
+<div class="pctl" id="pctl">
+  <div>
+    <div style="font:800 12px Nunito,sans-serif;letter-spacing:2px;color:#F5A524">SCHOOL DRAMATICS PROP · PROTOTYPE</div>
+    <h1 style="margin:8px 0 0;font:700 40px/1.05 Fredoka,sans-serif;color:#FFF4DC">The School of Math awakens</h1>
+  </div>
+  <p style="margin:0;font:600 15px/1.5 Nunito,sans-serif;color:#E3E5F7">A tall cardboard book wakes and opens from its center spine into four classrooms. Every page pops up with folded paper: tents, fans, wheels, sliders and cranes.</p>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#F5A524;flex:none"></span><span style="font:600 14px/1.3 Nunito,sans-serif"><b style="font-weight:800">India</b> · zero finds its place</span></div>
+    <div style="display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#0B7A75;flex:none"></span><span style="font:600 14px/1.3 Nunito,sans-serif"><b style="font-weight:800">Algeria</b> · place value for everyone</span></div>
+    <div style="display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#B5381A;flex:none"></span><span style="font:600 14px/1.3 Nunito,sans-serif"><b style="font-weight:800">Spain + Italy</b> · books that balance, rooms with depth</span></div>
+    <div style="display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:4px;background:#7C3AED;flex:none"></span><span style="font:600 14px/1.3 Nunito,sans-serif"><b style="font-weight:800">Secret lesson for humanity</b> · minds joined in peace</span></div>
+  </div>
+
+  <div style="border-radius:14px;background:#1E2354;border:1px solid #3B4390;padding:16px 18px">
+    <div style="font:800 12px Nunito,sans-serif;letter-spacing:1.5px;color:#F5A524">{{stepKicker}}</div>
+    <div style="margin-top:4px;font:600 22px Fredoka,sans-serif">{{stepTitle}}</div>
+    <div style="margin-top:4px;font:600 14px/1.45 Nunito,sans-serif;color:#E3E5F7">{{stepBody}}</div>
+    <div style="margin-top:12px;display:flex;gap:6px">
+      <div style="flex:1;height:6px;border-radius:3px;{{pips.0.style}}"></div><div style="flex:1;height:6px;border-radius:3px;{{pips.1.style}}"></div><div style="flex:1;height:6px;border-radius:3px;{{pips.2.style}}"></div><div style="flex:1;height:6px;border-radius:3px;{{pips.3.style}}"></div><div style="flex:1;height:6px;border-radius:3px;{{pips.4.style}}"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:auto">
+    <label for="scrub" style="font:800 12px Nunito,sans-serif;letter-spacing:1.5px;color:#C9CCEB">SCRUB THE SEQUENCE</label>
+    <input id="scrub" type="range" min="0" max="1000" step="1" value="{{pVal}}" onInput="{{onScrub}}" style="width:100%;accent-color:#F5A524;height:28px;margin:0">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn pri" onClick="{{onToggle}}">{{toggleLabel}}</button>
+      <button class="btn" onClick="{{onReplay}}">Replay</button>
+      <button class="btn" aria-pressed="{{spinPressed}}" onClick="{{onSpin}}">{{spinLabel}}</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="build" aria-label="Build guide">
+
+<div class="wrap" style="max-width:1240px;margin:0 auto;padding:56px 40px 80px;display:flex;flex-direction:column;gap:56px">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="kick">SCHOOL DRAMATICS PROP · BUILD GUIDE</div>
+  <h1 style="margin:0;font:700 56px/1.02 Fredoka,sans-serif">How to build The School of Math</h1>
+  <p style="max-width:780px;font-size:18px">Four cardboard panels, each 5 ft × 1.5 ft, bound on one center spine like the pages of a giant pop-up book. The stack wakes up, the pages swing out until the four classrooms radiate from the center, and the whole star turns on a small revolve. Dimensions below match the motion prototype.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">4 panels · 60 × 18 in each</span><span class="pill">Open star sweeps a 3.2 ft circle</span><span class="pill">2 stagehands + 1 teacher cue</span><span class="pill">Knife work: adult only</span></div>
+</header>
+
+<section style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+  <div style="flex:1 1 520px;display:flex;flex-direction:column;gap:14px">
+    <div class="kick">1 · HOW IT UNFOLDS</div>
+    <h2>Pages that radiate from one spine</h2>
+    <p>All four panels are bound to one tall center post, like the pages of a book. Closed, they stack into a single 5 ft × 1.5 ft standing panel. Open, each page swings around the post and stops 90° from its neighbour, so the four classrooms radiate like the arms of a star. Each classroom faces into its own corner, and the pop-ups spring out into that corner.</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;font:800 13px Nunito,sans-serif"><span><b style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#F5A524;margin-right:6px"></b>1 India (cover)</span><span><b style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#0B7A75;margin-right:6px"></b>2 Algeria</span><span><b style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#B5381A;margin-right:6px"></b>3 Spain + Italy</span><span><b style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#7C3AED;margin-right:6px"></b>4 Secret lesson for humanity</span></div>
+    <ol style="margin:0;padding-left:22px;font:600 15px/1.7 Nunito,sans-serif">
+      <li>Pull the cord: the sleeping facade on panel 1 rolls up.</li>
+      <li>Page 4 swings out first, then page 3, then page 2. Each one turns the same way, like pages being turned.</li>
+      <li>The whole star settles a quarter turn off-front, so the audience sees two classrooms at once.</li>
+      <li>Shutters swing, lotus and fans bloom, wheels spin and number tents stand up.</li>
+      <li>Push the revolve slowly: one turn takes about 16 seconds.</li>
+    </ol>
+  </div>
+  <div style="flex:0 1 520px;display:flex;flex-direction:column;gap:10px">
+    <div class="plan fit" role="img" aria-label="Top view of four panels fanning out from a center post into a star">
+      <div style="position:absolute;left:0;right:0;top:12px;text-align:center;font:800 12px Nunito,sans-serif;color:#4A4F7A;letter-spacing:1px">TOP VIEW</div>
+      <div style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font:800 12px Nunito,sans-serif;color:#4A4F7A;letter-spacing:1px">▼ AUDIENCE</div>
+      <div class="g plyaw" style="left:260px;top:150px;transform:rotate(45deg)">
+        <div class="g pk0"><div class="bar" style="left:6px;background:#F5A524;border-bottom:3px solid #3B1D00"></div></div>
+        <div class="g pk1" style="transform:rotate(-90deg)"><div class="bar" style="left:6px;background:#0B7A75;border-bottom:3px solid #06322F"></div></div>
+        <div class="g pk2" style="transform:rotate(-180deg)"><div class="bar" style="left:6px;background:#B5381A;border-bottom:3px solid #4A1B0C"></div></div>
+        <div class="g pk3" style="transform:rotate(-270deg)"><div class="bar" style="left:6px;background:#1F4FBF;border-bottom:3px solid #0F2A5E"></div></div>
+      </div>
+      <div style="position:absolute;left:252px;top:142px;width:16px;height:16px;background:#6B4423;border-radius:4px;border:2px solid #C89B6A;box-sizing:border-box"></div>
+    </div>
+    <p style="font-size:13px;color:#4A4F7A">Brown square = center post, at the exact middle of the turntable. Dark edge on each bar = the classroom face. Bars are 18 in long.</p>
+  </div>
+</section>
+
+<section style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+  <div style="flex:0 1 460px;display:flex;flex-direction:column;gap:14px">
+    <div class="kick">2 · LAYOUT OF EACH PANEL</div>
+    <h2>Where everything goes</h2>
+    <p>Mark these heights on the front of every panel before you paste anything. Measure down from the top edge.</p>
+    <div style="display:flex;gap:18px;align-items:stretch">
+      <div style="position:relative;width:132px;height:480px;border:3px solid #C89B6A;border-radius:6px;background:#FDE7B0;flex:none;font:800 11px Nunito,sans-serif;color:#1B1F3B">
+        <div style="position:absolute;left:0;right:0;top:0;height:50px;background:#F5A524;display:flex;align-items:center;justify-content:center">Title banner</div>
+        <div style="position:absolute;left:0;right:0;top:50px;height:14px;background:repeating-linear-gradient(90deg,#B5381A 0 14px,#0B7A75 14px 28px);opacity:.8"></div>
+        <div style="position:absolute;left:12px;right:12px;top:72px;height:57px;background:#8FD3F4;border-radius:40px 40px 0 0;display:flex;align-items:center;justify-content:center">Window</div>
+        <div style="position:absolute;left:12px;right:12px;top:132px;height:72px;background:#14532D;color:#FFF4DC;display:flex;align-items:center;justify-content:center;border-radius:3px">Board flap</div>
+        <div style="position:absolute;left:8px;right:8px;top:214px;height:150px;background:#FFE9B8;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;border-radius:3px">Teacher,<br>speech bubble,<br>wall poster</div>
+        <div style="position:absolute;left:8px;right:8px;top:328px;height:40px;display:flex;justify-content:space-around;align-items:flex-end"><span style="width:22px;height:34px;background:#B5381A;border-radius:10px"></span><span style="width:22px;height:34px;background:#1F4FBF;border-radius:10px"></span><span style="width:22px;height:34px;background:#2E7D32;border-radius:10px"></span></div>
+        <div style="position:absolute;left:10px;right:10px;top:369px;height:44px;background:#8A5A2B;color:#FFF4DC;display:flex;align-items:center;justify-content:center;border-radius:3px">Desk shelf</div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:38px;background:#C98A4B;display:flex;align-items:center;justify-content:center">Floor strip</div>
+      </div>
+      <div style="position:relative;flex:1;height:480px;font:700 13px Nunito,sans-serif;color:#1B1F3B">
+        <div style="position:absolute;left:0;top:0;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">0 in · top edge</div>
+        <div style="position:absolute;left:0;top:50px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">6.2 in · bunting line</div>
+        <div style="position:absolute;left:0;top:72px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">9 in · window top</div>
+        <div style="position:absolute;left:0;top:132px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">16.5 in · board hinge</div>
+        <div style="position:absolute;left:0;top:204px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">25.5 in · board bottom</div>
+        <div style="position:absolute;left:0;top:369px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">46 in · shelf hinge</div>
+        <div style="position:absolute;left:0;top:413px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">51.5 in · shelf bottom</div>
+        <div style="position:absolute;left:0;top:446px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">55.5 in · floor strip</div>
+        <div style="position:absolute;left:0;bottom:-2px;border-top:1.5px solid #1B1F3B;padding-top:2px;width:100%">60 in · bottom edge</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1 1 520px;display:flex;flex-direction:column;gap:20px">
+    <div class="kick">3 · THE PAPER POP-UPS</div>
+    <h2>Flap and shelf, with fold-flat stays</h2>
+    <p>Each classroom has two pop-ups made from 200 gsm card, a blackboard flap and a desk shelf. A short paper strip, scored at its middle, joins each pop-up to the wall. Taut, it stops the pop-up at the right angle. Closed, it folds flat so the panels still stack.</p>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div style="flex:1 1 300px"><figure style="margin:0"><svg viewBox="0 0 190 150" width="100%" style="max-width:380px;background:#fff;border:1px solid #E4D3AE;border-radius:12px" role="img" aria-label="Side view: blackboard flap opening to 40 degrees">
+<path d="M40 8V140" stroke="#1B1F3B" stroke-width="3"/><path d="M34 140H170" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="40" cy="20" r="3.5" fill="#B5381A"/>
+<g transform="translate(40 20)"><g class="flF" style="transform:rotate(-40.00deg)"><rect x="-2.5" y="0" width="5" height="90" rx="1" fill="#F5A524" stroke="#8A5A2B" stroke-width="1"/></g></g>
+<line class="flA" x1="0" y1="0" x2="30.78" y2="0" stroke="#0B7A75" stroke-width="3" stroke-linecap="round" style="transform:translate(40.00px,110.00px) rotate(-20.00deg)"/>
+<line class="flB" x1="0" y1="0" x2="30.78" y2="0" stroke="#1F4FBF" stroke-width="3" stroke-linecap="round" style="transform:translate(68.93px,99.47px) rotate(-20.00deg)"/>
+<circle cx="40" cy="110" r="3" fill="#0B7A75"/>
+<g font-family="Nunito" font-weight="800" font-size="8" fill="#1B1F3B"><text x="46" y="16">hinge</text><text x="46" y="123">stay anchor</text><text x="104" y="72">flap 40°</text><text x="6" y="80" transform="rotate(-90 6 80)">wall</text></g></svg><figcaption style="font:700 13px/1.4 Nunito,sans-serif;color:#4A4F7A;margin-top:8px">Blackboard flap: a folded paper stay stops it at 40 degrees and lies flat when closed.</figcaption></figure></div>
+      <div style="flex:1 1 300px"><figure style="margin:0"><svg viewBox="0 0 190 150" width="100%" style="max-width:380px;background:#fff;border:1px solid #E4D3AE;border-radius:12px" role="img" aria-label="Side view: desk shelf folding down to horizontal">
+<path d="M40 8V140" stroke="#1B1F3B" stroke-width="3"/><path d="M34 140H170" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="40" cy="20" r="3.5" fill="#B5381A"/>
+<g transform="translate(40 20)"><g class="shF" style="transform:rotate(-90.00deg)"><rect x="-2.5" y="0" width="5" height="54" rx="1" fill="#F5A524" stroke="#8A5A2B" stroke-width="1"/></g></g>
+<line class="shA" x1="0" y1="0" x2="38.19" y2="0" stroke="#0B7A75" stroke-width="3" stroke-linecap="round" style="transform:translate(40.00px,74.00px) rotate(-45.46deg)"/>
+<line class="shB" x1="0" y1="0" x2="38.19" y2="0" stroke="#1F4FBF" stroke-width="3" stroke-linecap="round" style="transform:translate(66.78px,46.78px) rotate(-44.54deg)"/>
+<circle cx="40" cy="74" r="3" fill="#0B7A75"/>
+<g font-family="Nunito" font-weight="800" font-size="8" fill="#1B1F3B"><text x="46" y="16">hinge</text><text x="46" y="87">stay anchor</text><text x="100" y="36">shelf 90°</text><text x="6" y="80" transform="rotate(-90 6 80)">wall</text></g></svg><figcaption style="font:700 13px/1.4 Nunito,sans-serif;color:#4A4F7A;margin-top:8px">Desk shelf: the stay is a bit longer, and pulls it to exactly 90 degrees.</figcaption></figure></div>
+    </div>
+    <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 28px">
+      <div><div class="kick">BLACKBOARD FLAP</div><p>Card 13.3 × 9 in + 1 in glue tab. Hinge 16.5 in from top, 2.4 in from the left edge. Two stays 6.2 × 1 in, one at each side. Opens to 40°.</p></div>
+      <div><div class="kick">DESK SHELF</div><p>Card 14.1 × 5.4 in + 1 in tab. Hinge 46 in from top. Two stays 7.6 × 1 in, anchored 5.4 in below the hinge. Opens to 90°, holds paper props under 200 g.</p></div>
+      <div><div class="kick">BUNTING</div><p>Seven card triangles, 2.1 in wide × 1.7 in tall, on a 16 in thread taped at 6.2 in from the top. It hangs when the panel stands and lies flat when folded.</p></div>
+      <div><div class="kick">STAY RULE OF THUMB</div><p>Stay length = distance from the flap's open corner to the wall point where that corner sat when closed. Score it in half so it folds.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div class="kick">4 · THE POP-UP TOOLKIT</div>
+  <h2>Eight paper mechanisms, all child-sized</h2>
+  <p style="max-width:760px">Every classroom gets a different mix, so children meet the whole vocabulary of paper engineering as they walk around the star. Each one has an easy version a class can fold and test on a desk before the big one is built.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px">
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#FFE9B8">LIFT-FLAP · all four</span><h3>Window shutters</h3><p>Two card doors taped to the window edges. They swing out toward the audience and reveal the sky and the origami crane.</p><p style="font-size:13px;color:#4A4F7A">Class version: lift-the-flap book page.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#CFEFE9">V-FOLD TENT · all four</span><h3>Standing number tents</h3><p>Cards hinged to the desk shelf. A thread from each card to the wall pulls it upright as the shelf drops, and slackens so it folds flat. India: 0 1 2. Algeria: base-ten blocks 1, 10, 100. Spain: + = −. Italy: △ ∠ ÷.</p><p style="font-size:13px;color:#4A4F7A">Class version: fold a card in half and glue the tab.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#F8D2C8">FAN · India, Spain, secret lesson</span><h3>Lotus, abanico and sunrise</h3><p>Seven petals or ribs pinned at the base with one split pin. A ribbon across the tips spreads them evenly, so the fan opens in one pull. Pink lotus for India, gold-and-red fan for Spain, golden sunrise fan for the secret-lesson room.</p><p style="font-size:13px;color:#4A4F7A">Class version: pleated paper fan.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#FFE9B8">ROTARY · India</span><h3>The zero wheel</h3><p>A card disc on a brass split pin, painted in 8 wedges, with a fixed 0 in the middle. A pull-tab at the rim spins it a full turn.</p><p style="font-size:13px;color:#4A4F7A">Class version: spinner on a paper clip.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#CFEFE9">SLIDER · Algeria</span><h3>Place-value ribbon</h3><p>A card strip with 3 · 0 · 7 slides along a channel made from two card rails. Pull the tab and the digits slide into place, with the zero holding the tens column.</p><p style="font-size:13px;color:#4A4F7A">Class version: pull-tab slider.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#F8D2C8">BALANCE · Spain</span><h3>Debe y haber scale</h3><p>A card beam on a pin fulcrum with two pans. It starts tilted; add Velcro coins to the light pan and it levels: the books balance.</p><p style="font-size:13px;color:#4A4F7A">Class version: paper-plate scale.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#F8D2C8">SPRING · Spain</span><h3>Growing coin stack</h3><p>A strip of card folded in an accordion with a gold coin on top. Compressed when closed, it stretches up when the page opens.</p><p style="font-size:13px;color:#4A4F7A">Class version: paper spring.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#E4DBFF">ACCORDION CUT · secret lesson</span><h3>The chain of hands</h3><p>A strip of paper folded in an accordion, then cut as a row of figures with joined hands. Pull the ends and the whole chain stretches around the golden fan. Use a different color for each figure.</p><p style="font-size:13px;color:#4A4F7A">Class version: a paper-doll chain.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="pill" style="align-self:flex-start;background:#FFE9B8">ORIGAMI · all four</span><h3>Hanging cranes</h3><p>One 6 in origami crane per window, hung on thread. Wings are separate folded flaps, so they flutter whenever the star turns.</p><p style="font-size:13px;color:#4A4F7A">Class version: classic crane fold.</p></div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div class="kick">5 · BEFORE YOU START</div>
+  <h2>Materials and tools</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px">
+    <div class="card"><h3>Panels and art</h3>
+      <ul style="margin:12px 0 0;padding-left:20px;font:600 15px/1.7 Nunito,sans-serif">
+        <li>4 sheets double-wall corrugated cardboard, 60 × 18 in (152 × 46 cm), flutes running up and down</li>
+        <li>Coloured card 200 gsm for pop-ups, 120 gsm paper for the facade, bunting and art</li>
+        <li>PVA glue, glue sticks, double-sided tape, thread</li>
+        <li>Black marker, paint or coloured paper for the classroom scenes</li>
+      </ul></div>
+    <div class="card"><h3>Hinges and facade</h3>
+      <ul style="margin:12px 0 0;padding-left:20px;font:600 15px/1.7 Nunito,sans-serif">
+        <li>2 in (50 mm) cloth or gaffer tape, 2 rolls, for the page edges and tape-hinged flaps</li><li>A center post: 1½ in PVC pipe or wooden pole, 62 in tall, with a floor flange</li><li>12 shower-curtain rings or 2 in split rings (3 per panel)</li><li>Brass split pins for the wheel, fans, scale and compass</li>
+        <li>½ in dowel, 18 in long, and a cord with a small handle</li><li>Thread, ribbon, Velcro coins, 6 in origami paper squares</li>
+        <li>Tissue paper to slip between the two art faces in the stack</li>
+        <li>Velcro dots or non-slip pads for the free ends</li>
+      </ul></div>
+    <div class="card"><h3>Revolve</h3>
+      <ul style="margin:12px 0 0;padding-left:20px;font:600 15px/1.7 Nunito,sans-serif">
+        <li>2 discs of ¾ in (18 mm) plywood, 4 ft (120 cm) across, glued and screwed together</li>
+        <li>Centre pivot: a 12 in lazy-susan bearing, screwed under the post flange</li>
+        <li>6 locking swivel casters, a push handle, 2 sandbags (1 kg each)</li>
+        <li>Rope or cleat to tie each panel's free edge when closed</li>
+      </ul></div>
+    <div class="card"><h3>Tools</h3>
+      <ul style="margin:12px 0 0;padding-left:20px;font:600 15px/1.7 Nunito,sans-serif">
+        <li>Craft knife, steel ruler, cutting mat (adult only)</li>
+        <li>Bone folder or the back of a spoon for scoring</li>
+        <li>Set square, tape measure, pencils, scissors</li>
+        <li>Drill, screwdriver (revolve)</li>
+      </ul></div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div class="kick">6 · CONSTRUCTION</div>
+  <h2>Nine steps, in order</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px">
+    <div class="card" style="display:flex;gap:16px"><div class="num">1</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Cut and label the panels</h3><p>Cut four panels 60 × 18 in with flutes running vertically. Round the corners to 1 in. Punch three holes down the spine edge, 1 in in, at 6 in, 30 in and 54 in from the top. Number them 1 to 4 and mark TOP on the back.</p><span class="pill">Holes: 6 · 30 · 54 in</span></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">2</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Mark the classroom zones</h3><p>Pencil the heights from the layout ruler on the front of every panel: banner, bunting line, window, board slot, wall band, shelf hinge and floor strip. The wall band between 16.5 in and 25.5 in below the board is where the wheels, fans and sliders go.</p></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">3</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Paint the four classrooms</h3><p>India: sand tray, zero and palm-leaf numerals. Algeria: place-value columns and tile stars. Spain and Italy share panel 3: the front is the Spanish ledger and balance, and the side wall is the Italian studio with a vanishing-point painting. Panel 4 is the secret-lesson room: a night sky, a ring of figures with joined hands and a golden sunrise. Paint both faces of every panel, with no bare cardboard back. The back of each panel is the side wall of the next room, so keep its pop-up zones clear too.</p></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">4</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Build the windows and cranes</h3><p>Tape two shutters to each window edge. Fold one 6 in origami crane per window and hang it on a 3 in thread. Add bunting along the 6.2 in line.</p><span class="pill">Shutters 3.2 × 4.5 in</span></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">5</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Fold the blackboard flaps and shelves</h3><p>Score the glue tab, glue it at the hinge line, then fix the two stays. Flap: 40°, stays 6.2 in. Shelf: 90°, stays 7.6 in. Add the number tents to the shelf with their 3 in pull threads.</p><span class="pill">Flap 13.3 × 9 · Shelf 14.1 × 5.4</span></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">6</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Add the wall-band pop-ups</h3><p>Lotus, fan or dome: seven petals on one split pin. Zero wheel: a card disc on a pin. Slider: card rails and a strip. Scale: beam on a pin. Compass: two legs on a pin. Test each on a desk before gluing it down.</p></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">7</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Bind the pages to the post</h3><p>Thread three rings through the holes of each panel and around the post. Stack them 1 on top, 2, 3, 4 behind, with a washer between each. Check each page swings 270° freely and stops against the next page. Rings are fine for a first mock-up. For the show, build the knuckle spine and cord ring on the next board, Spine and revolve ideas.</p><span class="pill">3 rings per panel</span></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">8</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Make the sleeping facade</h3><p>Paint the dozing gate on 120 gsm paper the size of panel 1. Tape its top edge to a dowel across the top of panel 1 so it rolls up. The cord pulls from the side of the stage.</p></div></div>
+    <div class="card" style="display:flex;gap:16px"><div class="num">9</div><div style="display:flex;flex-direction:column;gap:8px"><h3>Build the revolve</h3><p>Glue and screw the two 4 ft discs, add the bearing at the center, bolt the post flange on top, and fit six casters on an 18 in radius. Tie the free edges of the closed stack with a cord loop; fix a sandbag at the base of each page.</p><span class="pill">Post at the exact center</span></div></div>
+  </div>
+  </section>
+
+<section style="display:flex;gap:28px;flex-wrap:wrap;align-items:stretch">
+  <div class="card" style="flex:1 1 440px;display:flex;flex-direction:column;gap:10px;background:#FFE9B8;border-color:#E9B949">
+    <div class="kick">CHECK THIS FIRST</div>
+    <h3>A small revolve is enough</h3>
+    <p>Each panel's free edge is about 19 in from the center of the post, so the open star sweeps a circle of about 3.2 ft. A 4 ft turntable leaves a margin. Keep the post at the exact center so the star stays balanced, and put sandbags low on the pages that point the same way.</p>
+  </div>
+  <div class="card" style="flex:1 1 440px;display:flex;flex-direction:column;gap:10px">
+    <div class="kick">STAGE CUES</div>
+    <h3>Who does what on the night</h3>
+    <ol style="margin:0;padding-left:22px;font:600 15px/1.7 Nunito,sans-serif">
+      <li>Teacher says the line; stagehand A pulls the facade cord.</li>
+      <li>Stagehand A swings page 4 out, then page 3.</li>
+      <li>Stagehand B swings page 2 out, then tilts every flap and drops every shelf.</li>
+      <li>One pusher starts the revolve slowly. Lock the casters when it stops.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div class="kick">FOR THE NARRATOR</div>
+  <h3>Four panels, four short stories</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
+    <div><b style="font-weight:800">India, c. 499 CE.</b><p>Aryabhata writes his Aryabhatiya, and its place-value way of counting is a step on the road to zero. Brahmagupta later sets out rules for zero as a number, in 628 CE.</p></div>
+    <div><b style="font-weight:800">Algeria, Bugia.</b><p>As a boy, Fibonacci of Pisa learns the Hindu-Arabic numerals in Bugia, today's Béjaïa. His Liber Abaci (1202) carries them to Europe.</p></div>
+    <div><b style="font-weight:800">Spain and Italy.</b><p>The new numerals appear in Spanish manuscripts by 976 CE and spread through merchants' account books. In Italy, ledgers use them too, and around 1415 Brunelleschi uses geometry for linear perspective.</p></div>
+    <div><b style="font-weight:800">Secret lesson for humanity.</b><p>Lower your voice for the last panel, as if sharing a secret: knowledge passed hand to hand, across lands and centuries, in peace. The side wall shows a paper robot ticking off solved Millennium Prize problems while a human with a lantern finds a new star: machines may solve what is already asked, but people discover new knowledge. The audience is told that this joined human mind is greater than kings, silicon or any algorithm, and that our conscious being is the ultimate.</p></div>
+  </div>
+  <p style="font-size:13px;color:#4A4F7A">Dates are approximate. Please have the history teacher confirm them before the script is final.</p>
+</section>
+
+</div>
+
+</section>
+
+<section id="spine" aria-label="Spine and revolve ideas">
+
+<div class="wrap" style="max-width:1240px;margin:0 auto;padding:56px 40px 80px;display:flex;flex-direction:column;gap:56px">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="kick">SCHOOL DRAMATICS PROP · SPINE AND REVOLVE IDEAS</div>
+  <h1 style="margin:0;font:700 52px/1.02 Fredoka,sans-serif">Building the spine out of cardboard</h1>
+  <p style="max-width:800px;font-size:18px">The spine is the hard part: four 5 ft pages must share one axis, stack into a single flat panel, swing into a 90° star and survive a turntable. These are practical ways to build it with cardboard, tube and tape, each with a moving picture of how it works.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">Cardboard first</span><span class="pill">Knife work: adult only</span><span class="pill">Test a 1/3 scale mock-up first</span></div>
+</header>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div class="kick">THE PROBLEM IN FOUR LINES</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px">
+    <div><h3>1 · One axis</h3><p>All four pages pivot on the same vertical line, so they turn without scraping each other.</p></div>
+    <div><h3>2 · Stack flat</h3><p>Closed, they must lie as one 5 ft × 1.5 ft panel. Open, each stops at exactly 90° from its neighbor.</p></div>
+    <div><h3>3 · Cardboard flexes</h3><p>A 60 in sheet twists and sags. The spine must spread the load along the whole edge.</p></div>
+    <div><h3>4 · It turns</h3><p>The revolve adds a sideways pull and wobble. Weight low, cords taut, no loose bits.</p></div>
+  </div>
+</section>
+
+<section class="row">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="sstage fit" role="img" aria-label="Twelve colored tube pieces drop one by one onto a pole in repeating order of leaf one to four">
+      <div style="position:absolute;left:232px;top:34px;width:16px;height:266px;border-radius:3px;background:linear-gradient(90deg,#9AA0C8,#E7E9F7,#9AA0C8)"></div>
+      <div style="position:absolute;left:206px;top:298px;width:68px;height:8px;border-radius:2px;background:#6B4423"></div>
+      <div class="kn" style="top:276px;animation-delay:0.00s"><div class="tb" style="background:#F5A524"></div><div class="tube" style="background:#F5A524;color:#3B1D00"><span>1</span></div></div>
+<div class="kn" style="top:256px;animation-delay:0.24s"><div class="tb" style="background:#0B7A75"></div><div class="tube" style="background:#0B7A75;color:#fff"><span>2</span></div></div>
+<div class="kn" style="top:236px;animation-delay:0.48s"><div class="tb" style="background:#B5381A"></div><div class="tube" style="background:#B5381A;color:#fff"><span>3</span></div></div>
+<div class="kn" style="top:216px;animation-delay:0.72s"><div class="tb" style="background:#7C3AED"></div><div class="tube" style="background:#7C3AED;color:#fff"><span>4</span></div></div>
+<div class="kn" style="top:196px;animation-delay:0.96s"><div class="tb" style="background:#F5A524"></div><div class="tube" style="background:#F5A524;color:#3B1D00"><span>5</span></div></div>
+<div class="kn" style="top:176px;animation-delay:1.20s"><div class="tb" style="background:#0B7A75"></div><div class="tube" style="background:#0B7A75;color:#fff"><span>6</span></div></div>
+<div class="kn" style="top:156px;animation-delay:1.44s"><div class="tb" style="background:#B5381A"></div><div class="tube" style="background:#B5381A;color:#fff"><span>7</span></div></div>
+<div class="kn" style="top:136px;animation-delay:1.68s"><div class="tb" style="background:#7C3AED"></div><div class="tube" style="background:#7C3AED;color:#fff"><span>8</span></div></div>
+<div class="kn" style="top:116px;animation-delay:1.92s"><div class="tb" style="background:#F5A524"></div><div class="tube" style="background:#F5A524;color:#3B1D00"><span>9</span></div></div>
+<div class="kn" style="top:96px;animation-delay:2.16s"><div class="tb" style="background:#0B7A75"></div><div class="tube" style="background:#0B7A75;color:#fff"><span>10</span></div></div>
+<div class="kn" style="top:76px;animation-delay:2.40s"><div class="tb" style="background:#B5381A"></div><div class="tube" style="background:#B5381A;color:#fff"><span>11</span></div></div>
+<div class="kn" style="top:56px;animation-delay:2.64s"><div class="tb" style="background:#7C3AED"></div><div class="tube" style="background:#7C3AED;color:#fff"><span>12</span></div></div>
+
+      <div style="position:absolute;left:14px;top:16px;font:800 12px Nunito,sans-serif;color:#4A4F7A">side view · knuckles 1 to 12 slide onto the pole</div>
+      <div style="position:absolute;left:350px;top:140px;width:120px;font:800 11px/1.3 Nunito,sans-serif;color:#4A4F7A">tab taped to the page edge</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;font:700 12px Nunito,sans-serif"><div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#F5A524"></span><b style="font-weight:800">Leaf 1 · India</b><span style="color:#4A4F7A">knuckles 1, 5, 9</span></div><div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#0B7A75"></span><b style="font-weight:800">Leaf 2 · Algeria</b><span style="color:#4A4F7A">knuckles 2, 6, 10</span></div><div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#B5381A"></span><b style="font-weight:800">Leaf 3 · Spain + Italy</b><span style="color:#4A4F7A">knuckles 3, 7, 11</span></div><div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#7C3AED"></span><b style="font-weight:800">Leaf 4 · Secret lesson</b><span style="color:#4A4F7A">knuckles 4, 8, 12</span></div></div>
+  </div>
+  <div class="txt">
+    <span class="pill" style="align-self:flex-start;background:#CFEFE9">IDEA A · RECOMMENDED</span>
+    <h2>The interleaved knuckle spine</h2>
+    <p>Think of a door hinge with twelve knuckles. Cut twelve 4½ in rings from a cardboard mailing tube (or PVC) that spin freely on a center pole. Page 1 owns knuckles 1, 5 and 9, page 2 owns 2, 6 and 10, and so on, so the four pages alternate all the way up and never touch.</p>
+    <ol>
+      <li>Pole: 1¼ in PVC or conduit, 64 in long, with 2 in sunk into a floor flange.</li>
+      <li>Knuckles: tube slices whose inside is ⅛ in wider than the pole. Slip a paper washer between neighbors so they glide.</li>
+      <li>Tabs: glue a 3 in wide cardboard tab to each knuckle, then tape it to its page with cloth tape on both faces.</li>
+      <li>Batten: run a doubled strip of corrugated down the whole page edge, so the three tabs spread the load along 60 in.</li>
+      <li>Stack the knuckles 3 to 57 in up the pole, in order 1-2-3-4, repeating.</li>
+    </ol>
+    <p style="font-size:13px;color:#4A4F7A"><b style="font-weight:800">If it binds:</b> sand the tube ends flat, rub the pole with candle wax, and make each washer 1/16 in thick.</p>
+  </div>
+</section>
+
+<section class="row">
+  <div class="txt">
+    <span class="pill" style="align-self:flex-start;background:#FFE9B8">IDEA B · KEEP IT A STAR</span>
+    <h2>Cord ring: stops the pages at 90°</h2>
+    <p>Cardboard pages have no hard stop, so they drift. Tie a cord between each page and its neighbor, 11 in out from the spine. When the pages reach 90° the four cords pull taut into a square and lock the star. Folded, the cords go slack and tuck behind the page.</p>
+    <ul>
+      <li>Use braided nylon cord, 17 in between the two knots, with a loop at each end.</li>
+      <li>Hook the loops on cup hooks screwed into the page batten, one ring at 14 in up and one at 40 in up. Two rings keep the star from twisting.</li>
+      <li>Open and close in a set order: the last page opens first and closes last, so the cords never tangle.</li>
+      <li>The prototype shows the pages opening 4 → 3 → 2, in this order.</li>
+    </ul>
+    <p style="font-size:13px;color:#4A4F7A"><b style="font-weight:800">Stagehand cue:</b> two people, one on each side. Say "open" together and walk the pages out until the cord stops them.</p>
+  </div>
+  <div class="sstage fit" role="img" aria-label="Top view of three pages swinging out from the center and four dashed cords forming a square">
+    <div style="position:absolute;left:14px;top:16px;font:800 12px Nunito,sans-serif;color:#4A4F7A">top view · pages swing, then the cords go taut</div>
+    <div class="sg" style="left:240px;top:160px"><div class="sbar" style="left:6px;background:#F5A524"></div></div>
+<div class="sg sw1" style="left:240px;top:160px"><div class="sbar" style="left:6px;background:#0B7A75"></div></div>
+<div class="sg sw2" style="left:240px;top:160px"><div class="sbar" style="left:6px;background:#B5381A"></div></div>
+<div class="sg sw3" style="left:240px;top:160px"><div class="sbar" style="left:6px;background:#7C3AED"></div></div>
+
+    <svg width="480" height="320" viewBox="0 0 480 320" style="position:absolute;left:0;top:0" class="cords" aria-hidden="true"><line x1="310" y1="160" x2="240" y2="90"/><line x1="240" y1="90" x2="170" y2="160"/><line x1="170" y1="160" x2="240" y2="230"/><line x1="240" y1="230" x2="310" y2="160"/></svg>
+    <div style="position:absolute;left:229px;top:149px;width:22px;height:22px;border-radius:50%;background:#1B1F3B;box-shadow:0 0 0 4px #fff"></div>
+    <div style="position:absolute;left:330px;top:196px;font:800 11px/1.3 Nunito,sans-serif;color:#4A4F7A;width:130px">cord ring, 17 in per side</div>
+  </div>
+</section>
+
+<section class="row">
+  <div class="sstage fit" role="img" aria-label="Top view of a four foot turntable with the pole at the center, a sandbag opposite the closed stack, turning slowly while the pages open">
+    <div style="position:absolute;left:100px;top:20px;width:280px;height:280px;border-radius:50%;background:#F5EBD3;box-shadow:inset 0 0 0 3px #C9B98F"></div>
+    <div class="rev">
+      <div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(0deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(30deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(60deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(90deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(120deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(150deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(180deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(210deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(240deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(270deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(300deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div><div style="position:absolute;left:240px;top:160px;width:0;height:0;transform:rotate(330deg)"><div style="position:absolute;left:124px;top:-2px;width:12px;height:4px;background:#C9B98F"></div></div>
+      <div style="position:absolute;left:240px;top:160px;width:0;height:0">
+        <div style="position:absolute;left:-104px;top:-22px;width:84px;height:44px;border-radius:8px;background:#8A5A2B;box-shadow:inset 0 0 0 3px #6B4423;color:#FFF4DC;font:800 11px/44px Nunito,sans-serif;text-align:center">sandbag</div>
+        <div style="position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;border:2px dotted #8A4B00"></div>
+      </div>
+      <div class="sg" style="left:240px;top:160px"><div class="sbar" style="left:4px;width:104px;background:#F5A524"></div></div>
+<div class="sg rv1" style="left:240px;top:160px"><div class="sbar" style="left:4px;width:104px;background:#0B7A75"></div></div>
+<div class="sg rv2" style="left:240px;top:160px"><div class="sbar" style="left:4px;width:104px;background:#B5381A"></div></div>
+<div class="sg rv3" style="left:240px;top:160px"><div class="sbar" style="left:4px;width:104px;background:#7C3AED"></div></div>
+
+      <div style="position:absolute;left:231px;top:151px;width:18px;height:18px;border-radius:50%;background:#1B1F3B;box-shadow:0 0 0 3px #fff"></div>
+    </div>
+    <div style="position:absolute;left:14px;top:16px;font:800 12px Nunito,sans-serif;color:#4A4F7A">top view · 4 ft revolve</div>
+    <div style="position:absolute;left:14px;top:290px;width:452px;font:800 11px Nunito,sans-serif;color:#4A4F7A">dotted ring: the closed stack orbits 9 in off center</div>
+  </div>
+  <div class="txt">
+    <span class="pill" style="align-self:flex-start;background:#F8D2C8">IDEA C · THE REVOLVE</span>
+    <h2>Pole in the middle, weight low</h2>
+    <p>A real book spine sits at the edge, but a real turntable has its bearing in the middle. So the pole stays at the center of the revolve, and the closed stack hangs 9 in off center. The prototype slides the panel to the middle only so the picture looks tidy. In the real build, balance it.</p>
+    <ul>
+      <li>Base plate: a 24 in disc cut from ¾ in plywood, or 7 layers of corrugated glued cross-grain. Screw the floor flange to the middle and bolt the plate to the revolve.</li>
+      <li>Counterweight: a flat sandbag, 8 to 10 lb, strapped on the plate opposite the closed stack. It hides under the skirt when the pages are open.</li>
+      <li>Keep each page bottom ¼ in above the plate, so it clears the flange and looks flat on the revolve.</li>
+      <li>Lazy Susan: a 12 to 18 in bearing between two 4 ft discs of ½ in plywood. A stagehand pushes a hidden handle at about one turn per 16 s.</li>
+      <li>Powered option: a 1 to 4 rpm gear motor turning a rubber wheel on the disc rim.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:14px">
+  <div class="kick">OTHER SPINE IDEAS, AND WHY THEY SECOND-PLACE</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">
+    <div><h3>Ring collars</h3><p>Twelve shower-curtain rings hold pages to the pole. Quick, but pages wobble and rub. Use it for a first mock-up only.</p></div>
+    <div><h3>Tape-only spine</h3><p>Pages taped edge to edge like a real book. Closed it is perfect; open it cannot make a star and sags within a week.</p></div>
+    <div><h3>Square column</h3><p>A 4 in cardboard column with a page on each corner. Strong, but closed it is a box, not one flat panel.</p></div>
+    <div><h3>Hanging from above</h3><p>Pages hang from a ceiling pole. No base to build, but the revolve needs a ceiling bearing. Only for a theater with a grid.</p></div>
+  </div>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div class="kick">BUILD ORDER</div>
+  <ol>
+    <li>Cut the twelve knuckles and the four pages. Mark each knuckle with its leaf number in marker.</li>
+    <li>Make a 1/3 scale mock-up from cereal box card and a dowel, to test the open and close order with the cords.</li>
+    <li>Glue tabs to knuckles, tape tabs to pages, add the battens.</li>
+    <li>Fix the pole in the flange on the base plate. Stack knuckles 1 to 12.</li>
+    <li>Tie and hook the cord rings. Test slowly, then on the revolve.</li>
+    <li>Add the sandbag and run the revolve for ten minutes before the show.</li>
+  </ol>
+  <p style="font-size:13px;color:#4A4F7A">Spans and weights above are starting values for a light cardboard prop. Check them with a teacher or technician before the show, and keep the pole and base out of the audience's reach.</p>
+</section>
+
+</div>
+
+</section>
+
+<script>
+class DCLogic{constructor(p){this.props=p||{};this.state={};this._dirty=true}setState(o){Object.assign(this.state,o);this._dirty=true}}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { p: 0, dir: 0, spin: 0, spinOn: true };
+  }
+  componentDidMount() {
+    this._reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (this._reduce) { this.setState({ p: 1, spinOn: false }); return; }
+    this._raf = requestAnimationFrame((t) => this.tick(t));
+    if (this.props.autoPlay !== false) this._to = setTimeout(() => this.setState({ dir: 1 }), 1400);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this._raf); clearTimeout(this._to); }
+  tick(t) {
+    const clamp = (x) => Math.max(0, Math.min(1, x));
+    const last = this._t || t; const dt = Math.min(0.05, (t - last) / 1000); this._t = t;
+    let { p, dir, spin, spinOn } = this.state; let ch = false;
+    if (dir !== 0) { p = clamp(p + dir * dt / 11); if (p >= 1 || p <= 0) dir = 0; ch = true; }
+    const rate = Math.max(0, Math.min(1, (p - 0.6) / 0.4));
+    if (spinOn && rate > 0) { spin += (360 / (this.props.spinSecs ?? 16)) * dt * rate; ch = true; }
+    else if (p < 0.55) { const tgt = Math.round(spin / 360) * 360; if (Math.abs(spin - tgt) > 0.1) { spin += (tgt - spin) * Math.min(1, dt * 4); ch = true; } else if (spin !== tgt) { spin = tgt; ch = true; } }
+    if (ch) this.setState({ p, dir, spin });
+    if (window.__protoVisible !== false) this._raf = requestAnimationFrame((tt) => this.tick(tt)); else this._paused = true;
+  }
+  renderVals() {
+    const { p, dir, spin, spinOn } = this.state;
+    const clamp = (x) => Math.max(0, Math.min(1, x));
+    const seg = (v, a, b) => clamp((v - a) / (b - a));
+    const io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const bk = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+    const f = (n) => n.toFixed(2);
+    const s3 = io(seg(p, 0.14, 0.42)), s2 = io(seg(p, 0.24, 0.52)), s1 = io(seg(p, 0.34, 0.62));
+    const yaw = -45 * io(seg(p, 0.14, 0.62)), shift = -92 * (1 - io(seg(p, 0.06, 0.30)));
+    const leaf = (a, b, wa, wb, pal) => {
+      const pop = bk(seg(p, a, b));
+      const wake = seg(p, wa, wb);
+      const X = Math.max(0, pop), C = Math.min(1.08, X);
+      const sub = (k) => Math.max(0, bk(seg(p, a + 0.025 * k, b + 0.025 * k)));
+      const tent = (k) => 'transform: rotateX(' + f(-sub(k) * 90) + 'deg)';
+      return {
+        flap: 'transform: rotateX(' + f(pop * 40) + 'deg)',
+        shelf: 'transform: rotateX(' + f(pop * 88) + 'deg)',
+        flags: 'transform: scaleY(' + f(X) + ')',
+        dim: 'opacity: ' + f(1 - wake),
+        shutL: 'transform: rotateY(' + f(-C * 100) + 'deg)',
+        shutR: 'transform: rotateY(' + f(C * 100) + 'deg)',
+        t1: tent(1), t2: tent(2), t3: tent(3),
+        spin: 'transform: rotate(' + f(X * 360) + 'deg)',
+        beam: 'transform: rotate(' + f(-24 * (1 - Math.min(1, X))) + 'deg)',
+        rise: 'transform: scaleY(' + f(X) + ')',
+        slide: 'transform: translateX(' + f((1 - Math.min(1, X)) * 130) + 'px)',
+        legA: 'transform: rotate(' + f(X * 26) + 'deg)',
+        legB: 'transform: rotate(' + f(-X * 26) + 'deg)',
+        petals: pal.map((c, i) => ({ style: 'background:' + c + ';box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.22);transform: rotate(' + f((i - 3) * X * (pal.fan || 20)) + 'deg)' }))
+      };
+    };
+    const pLotus = ['#F9A8D4', '#F472B6', '#FDBA74', '#EC4899', '#FDBA74', '#F472B6', '#F9A8D4']; pLotus.fan = 20;
+    const pNone = ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff'];
+    const pFan = ['#F2B705', '#B5381A', '#F2B705', '#B5381A', '#F2B705', '#B5381A', '#F2B705']; pFan.fan = 13;
+    const pDome = ['#FFD27A', '#F5A524', '#FFF4DC', '#F5A524', '#FFF4DC', '#F5A524', '#FFD27A']; pDome.fan = 16;
+    const wakeFacade = seg(p, 0.04, 0.16);
+    const stage = p < 0.04 ? 0 : p < 0.40 ? 1 : p < 0.66 ? 2 : p < 0.95 ? 3 : 4;
+    const steps = [
+      ['STEP 1 OF 5', 'Dormant', 'A quiet cardboard gate stands alone on its turntable. Press Awaken.'],
+      ['STEP 2 OF 5', 'Awakening', 'The facade rolls up and the pages start to turn on the center spine.'],
+      ['STEP 3 OF 5', 'Unfolding', 'Three more pages swing out, one after another, until the four panels radiate from the spine.'],
+      ['STEP 4 OF 5', 'Pop-ups', 'Shutters swing, lotus and fans bloom, wheels spin, number tents stand up and a golden sunrise opens in the last room.'],
+      ['STEP 5 OF 5', 'Open for lessons', 'Four rooms turn slowly. In the last one, the school shares its secret lesson for humanity.']
+    ][stage];
+    const pips = [0, 1, 2, 3, 4].map((i) => ({ style: 'background:' + (i <= stage ? '#F5A524' : '#3B4390') }));
+    const tilt = this.props.tilt ?? 14;
+    const toggleLabel = dir !== 0 ? 'Pause' : p >= 1 ? 'Fold it away' : p <= 0 ? 'Awaken the school' : 'Continue';
+    return {
+      glowStyle: 'background:radial-gradient(ellipse at 50% 45%,rgba(245,165,36,.38),rgba(245,165,36,0) 60%);opacity:' + f(seg(p, 0.1, 0.7)),
+            discSpin: 'transform: rotateX(90deg) rotateZ(' + f(-(spin + yaw)) + 'deg)',
+      footLeft: "left:" + f(260 + shift) + "px",
+      foot0: 'transform: rotate(0deg)',
+      foot1: 'transform: rotate(' + f(-90 * s1) + 'deg)',
+      foot2: 'transform: rotate(' + f(-180 * s2) + 'deg)',
+      foot3: 'transform: rotate(' + f(-270 * s3) + 'deg)',
+      discStyle: 'left:-380px;top:-380px;width:760px;height:760px;transform:rotateX(90deg) rotateZ(' + f(-spin) + 'deg)',
+      spinStyle: 'transform: rotateY(' + f(spin + yaw) + 'deg)',
+      shiftStyle: 'transform: translateX(' + f(shift) + 'px)',
+      g0Style: 'transform: rotateY(0deg)',
+      g1Style: 'transform: rotateY(' + f(90 * s1) + 'deg)',
+      g2Style: 'transform: rotateY(' + f(180 * s2) + 'deg)',
+      g3Style: 'transform: rotateY(' + f(270 * s3) + 'deg)',
+      facadeStyle: 'opacity: ' + f(1 - wakeFacade),
+      L2: leaf(0.60, 0.80, 0.40, 0.62, pNone),
+      L3: leaf(0.52, 0.72, 0.30, 0.52, pFan),
+      L1: leaf(0.14, 0.34, 0.04, 0.16, pLotus),
+      L4: leaf(0.44, 0.64, 0.20, 0.42, pDome),
+      stepKicker: steps[0], stepTitle: steps[1], stepBody: steps[2], pips,
+      pVal: Math.round(p * 1000),
+      toggleLabel,
+      spinLabel: 'Turntable: ' + (spinOn ? 'on' : 'off'),
+      spinPressed: spinOn ? 'true' : 'false',
+      onScrub: (e) => this.setState({ p: Number(e.target.value) / 1000, dir: 0 }),
+      onToggle: () => {
+        if (this._reduce) { this.setState({ p: p >= 1 ? 0 : 1, dir: 0 }); return; }
+        if (dir !== 0) this.setState({ dir: 0 });
+        else this.setState({ dir: p >= 1 ? -1 : 1 });
+      },
+      onReplay: () => { if (this._reduce) { this.setState({ p: 1, dir: 0 }); return; } this.setState({ p: 0, dir: 1 }); },
+      onSpin: () => this.setState({ spinOn: !spinOn })
+    };
+  }
+}
+
+(function(){
+  var comp=new Component({spinSecs:16,autoPlay:true,tilt:14});
+  var binds=[],handlers=[];
+  function scan(rootEl){
+    var w=document.createTreeWalker(rootEl,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){
+      if(n.nodeType===3){ if(n.nodeValue.indexOf('{{')>-1) binds.push({t:'text',n:n,tpl:n.nodeValue}); continue; }
+      Array.prototype.slice.call(n.attributes).forEach(function(a){
+        if(a.value.indexOf('{{')<0) return;
+        var m=/^\s*\{\{\s*(\w+)\s*\}\}\s*$/.exec(a.value);
+        if(/^on/i.test(a.name)&&m){ handlers.push([n,a.name.slice(2).toLowerCase(),m[1]]); n.removeAttribute(a.name); }
+        else binds.push({t:'attr',n:n,name:a.name,tpl:a.value});
+      });
+    }
+  }
+  scan(document.getElementById('pbox')); scan(document.getElementById('pctl'));
+  function get(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k]},o)}
+  function fill(tpl,vals){return tpl.replace(/\{\{\s*([\w.]+)\s*\}\}/g,function(_,p){var v=get(vals,p);return v==null?'':v})}
+  function render(){
+    if(!comp._dirty) return; comp._dirty=false;
+    var vals=comp.renderVals();
+    for(var i=0;i<binds.length;i++){
+      var b=binds[i],v=fill(b.tpl,vals); if(b.last===v) continue; b.last=v;
+      if(b.t==='text') b.n.nodeValue=v;
+      else if(b.name==='value') b.n.value=v;
+      else b.n.setAttribute(b.name,v);
+    }
+  }
+  handlers.forEach(function(h){h[0].addEventListener(h[1],function(e){var f=comp.renderVals()[h[2]]; if(f) f(e);})});
+  function loop(){render();requestAnimationFrame(loop)}
+  render(); comp.componentDidMount(); requestAnimationFrame(loop);
+  var fitBox=document.getElementById('pfit'),box=document.getElementById('pbox');
+  var CX=150,CY=60,CW=660,CH=820;
+  function fitProto(){
+    var av=fitBox.clientWidth,s=Math.min(1.15,av/CW),off=Math.max(0,(av-CW*s)/2);
+    box.style.transform='translate('+off+'px,0) scale('+s+') translate('+(-CX)+'px,'+(-CY)+'px)';
+    fitBox.style.height=Math.round(CH*s)+'px';
+  }
+  function fitAll(){
+    document.querySelectorAll('.fit').forEach(function(el){
+      el.style.transform='';el.style.marginRight='';el.style.marginBottom='';
+      var w=el.offsetWidth,h=el.offsetHeight,wrap=el.closest('.wrap');
+      var cs=getComputedStyle(wrap),av=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+      var s=Math.min(1,av/w);
+      if(s<1){el.style.transform='scale('+s+')';el.style.marginRight=(-(w*(1-s)))+'px';el.style.marginBottom=(-(h*(1-s)))+'px';}
+    });
+  }
+  function layout(){fitProto();fitAll()}
+  layout(); window.addEventListener('resize',layout); window.addEventListener('orientationchange',layout);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+  window.addEventListener('load',layout);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      window.__protoVisible=es[0].isIntersecting;
+      if(es[0].isIntersecting&&comp._paused){comp._paused=false;comp._t=0;comp._raf=requestAnimationFrame(function(t){comp.tick(t)});}
+    },{threshold:0}).observe(document.getElementById('proto'));
+  }
+})();
+</script>
+</body>
+</html>
